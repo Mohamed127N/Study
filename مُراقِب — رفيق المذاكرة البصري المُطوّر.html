@@ -1,0 +1,2058 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>مُراقِب — رفيق المذاكرة البصري</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* ==========================================================================
+           متغيرات الألوان للوضعين النهاري والليلي المريحين للعين
+           ========================================================================== */
+        :root {
+            --paper-bg: #f6f5f2;
+            --paper-grad-center: rgba(255, 255, 255, 0.85);
+            --paper-grad-edge: rgba(235, 232, 226, 0.55);
+            --paper-line: rgba(0, 0, 0, 0.012);
+            --text-primary: #1c1b1a;
+            --text-secondary: #6b6862;
+            --text-muted: #96928b;
+            --btn-bg: #1f1e1c;
+            --btn-hover: #33312e;
+            --btn-text: #f7f6f3;
+            --pill-bg: rgba(255, 255, 255, 0.75);
+            --pill-border: rgba(28, 27, 26, 0.12);
+            --pill-text: #262523;
+            --modal-bg: rgba(246, 245, 242, 0.94);
+            --card-bg: rgba(255, 255, 255, 0.65);
+        }
+
+        [data-theme="dark"] {
+            --paper-bg: #17181a;
+            --paper-grad-center: rgba(34, 36, 40, 0.92);
+            --paper-grad-edge: rgba(18, 19, 21, 0.85);
+            --paper-line: rgba(255, 255, 255, 0.015);
+            --text-primary: #e6e4df;
+            --text-secondary: #a3a098;
+            --text-muted: #75726b;
+            --btn-bg: #e6e4df;
+            --btn-hover: #ffffff;
+            --btn-text: #17181a;
+            --pill-bg: rgba(32, 34, 38, 0.78);
+            --pill-border: rgba(255, 255, 255, 0.12);
+            --pill-text: #e6e4df;
+            --modal-bg: rgba(23, 24, 26, 0.95);
+            --card-bg: rgba(36, 38, 42, 0.72);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: var(--paper-bg);
+            font-family: 'Tajawal', sans-serif;
+            color: var(--text-primary);
+            transition: background-color 0.65s cubic-bezier(0.22, 1, 0.36, 1), color 0.65s ease;
+        }
+
+        /* ملمس ورق الرسم الفني المتجاوب مع الوضع النهاري والليلي */
+        .paper-texture {
+            background-color: var(--paper-bg);
+            background-image: 
+                radial-gradient(circle at 50% 45%, var(--paper-grad-center) 0%, var(--paper-grad-edge) 100%),
+                repeating-linear-gradient(0deg, transparent, transparent 2px, var(--paper-line) 2px, var(--paper-line) 4px),
+                repeating-linear-gradient(90deg, transparent, transparent 2px, var(--paper-line) 2px, var(--paper-line) 4px);
+            transition: background-color 0.65s ease, background-image 0.65s ease;
+        }
+
+        .font-literary {
+            font-family: 'Amiri', serif;
+        }
+
+        /* تأثيرات الانتقال السلسة للشاشات */
+        .screen-transition {
+            transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .hidden-screen {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.985);
+        }
+
+        .visible-screen {
+            opacity: 1;
+            pointer-events: auto;
+            transform: scale(1);
+        }
+
+        /* تنسيق زر البدء الرئيسي */
+        .pencil-btn {
+            background: var(--btn-bg);
+            color: var(--btn-text);
+            border: 1px solid var(--btn-bg);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.18), 0 4px 10px -2px rgba(0, 0, 0, 0.1);
+            transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .pencil-btn:hover {
+            background: var(--btn-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 14px 30px -5px rgba(0, 0, 0, 0.25);
+        }
+
+        .pencil-btn:active {
+            transform: translateY(0px) scale(0.98);
+        }
+
+        /* تنسيق الأزرار الثانوية الهادئة */
+        .subtle-pill-btn {
+            background: var(--pill-bg);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--pill-border);
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+        }
+
+        .subtle-pill-btn:hover {
+            border-color: var(--text-secondary);
+            color: var(--text-primary);
+            transform: translateY(-1px);
+        }
+
+        .subtle-pill-btn:active {
+            transform: scale(0.97);
+        }
+
+        /* صندوق المؤقت الأنيق */
+        .timer-pill {
+            background: var(--pill-bg);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--pill-border);
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+            color: var(--pill-text);
+            font-variant-numeric: tabular-nums;
+            transition: background-color 0.6s ease, border-color 0.6s ease, color 0.6s ease;
+        }
+
+        /* حركة ظهور الرسائل العاطفية */
+        @keyframes whisperFade {
+            0% { opacity: 0; transform: translateY(10px) scale(0.97); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .emotional-message {
+            animation: whisperFade 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* تخصيص شريط التمرير لسجل الجلسات */
+        .custom-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: var(--pill-border);
+            border-radius: 999px;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body class="paper-texture relative">
+
+    <!-- ==================== 1. شاشة البداية الهادئة ==================== -->
+    <main id="start-screen" class="screen-transition visible-screen fixed inset-0 z-20 flex flex-col items-center justify-center px-6 text-center">
+        
+        <!-- أزرار علوية في شاشة البداية: تبديل الوضع + سجل الجلسات -->
+        <div class="fixed top-5 inset-x-5 sm:top-7 sm:inset-x-8 flex items-center justify-between">
+            <button id="history-open-btn" class="subtle-pill-btn px-3.5 py-1.5 rounded-full text-xs flex items-center gap-1.5 cursor-pointer" title="سجل جلسات المذاكرة">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 8v4l3 3"/>
+                    <circle cx="12" cy="12" r="9"/>
+                </svg>
+                <span>سجل الجلسات</span>
+                <span id="history-count-badge" class="hidden text-[10px] px-1.5 py-0.2 rounded-full bg-black/10 dark:bg-white/10">0</span>
+            </button>
+
+            <button class="theme-toggle-btn subtle-pill-btn w-9 h-9 rounded-full flex items-center justify-center cursor-pointer" aria-label="تبديل الوضع الليلي والنهاري" title="تبديل الوضع الليلي والنهاري">
+                <!-- أيقونة الشمس / القمر تتغير برمجياً -->
+            </button>
+        </div>
+
+        <!-- رسم مصغر توضيحي بخط قلم رصاص خفيف -->
+        <div class="mb-8 opacity-80">
+            <svg width="88" height="36" viewBox="0 0 88 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M4 18C14 8 28 8 38 18C28 26 14 26 4 18Z" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                <circle cx="21" cy="18" r="5.5" stroke="currentColor" stroke-width="1.2"/>
+                <circle cx="21" cy="18" r="2" fill="currentColor"/>
+                <circle cx="22.8" cy="16.2" r="1" fill="var(--paper-bg)"/>
+                
+                <path d="M50 18C60 8 74 8 84 18C74 26 60 26 50 18Z" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                <circle cx="67" cy="18" r="5.5" stroke="currentColor" stroke-width="1.2"/>
+                <circle cx="67" cy="18" r="2" fill="currentColor"/>
+                <circle cx="68.8" cy="16.2" r="1" fill="var(--paper-bg)"/>
+            </svg>
+        </div>
+
+        <h1 class="font-literary text-3xl sm:text-4xl font-normal tracking-wide mb-3" style="color: var(--text-primary)">
+            عَينٌ تَرعاكَ حتّى تُنجِز
+        </h1>
+        
+        <p class="text-sm sm:text-base max-w-xs sm:max-w-sm leading-relaxed mb-10 font-light" style="color: var(--text-secondary)">
+            جلسة تركيز صامتة مدتها ساعة واحدة. لا تترك مقعدك قبل أن يكتمل الوقت.
+        </p>
+
+        <button id="start-btn" class="pencil-btn px-10 py-3.5 rounded-full text-base sm:text-lg font-medium tracking-wide cursor-pointer">
+            ابدأ المذاكرة
+        </button>
+
+        <!-- عرض آخر جلسة مسجلة -->
+        <p id="last-session-note" class="mt-8 text-xs opacity-0 transition-opacity duration-500" style="color: var(--text-muted)"></p>
+    </main>
+
+
+    <!-- ==================== 2. شاشة المذاكرة والمراقبة ==================== -->
+    <section id="study-screen" class="screen-transition hidden-screen fixed inset-0 z-10 flex flex-col justify-between">
+        
+        <!-- الشريط العلوي: المؤقت + زر تبديل الوضع الليلي/النهاري دون مقاطعة الجلسة -->
+        <header class="w-full flex items-center justify-between px-5 pt-5 sm:px-8 sm:pt-7 z-20 pointer-events-none">
+            <!-- المؤقت الصغير الدقيق -->
+            <div class="timer-pill px-3.5 py-1.5 rounded-xl flex items-center gap-2.5 pointer-events-auto" dir="ltr">
+                <span id="status-dot" class="w-1.5 h-1.5 rounded-full bg-current opacity-75"></span>
+                <span id="timer-display" class="text-sm sm:text-base font-medium tracking-wider">00:00:00</span>
+            </div>
+
+            <!-- الأدوات العلوية اليمنى/اليسرى: مؤشر اكتمال الساعة + زر الوضع الليلي/النهاري -->
+            <div class="flex items-center gap-2.5 pointer-events-auto">
+                <div id="goal-complete-badge" class="hidden text-xs subtle-pill-btn px-3 py-1 rounded-full">
+                    اكتملت الساعة بنجاح
+                </div>
+                <button class="theme-toggle-btn subtle-pill-btn w-9 h-9 rounded-full flex items-center justify-center cursor-pointer" aria-label="تبديل الوضع الليلي والنهاري" title="تبديل الوضع الليلي والنهاري">
+                </button>
+            </div>
+        </header>
+
+        <!-- منطقة الرسم الفني للعينين والدموع في منتصف الشاشة -->
+        <div id="canvas-container" class="absolute inset-0 w-full h-full flex items-center justify-center">
+            <canvas id="eyes-canvas"></canvas>
+        </div>
+
+        <!-- منطقة الرسائل العاطفية وزر إنهاء الجلسة في الأسفل -->
+        <footer class="w-full flex flex-col items-center justify-end pb-8 sm:pb-11 px-6 z-20 pointer-events-none">
+            
+            <!-- حاوية الرسائل القصيرة -->
+            <div id="message-container" class="min-h-[56px] flex flex-col items-center justify-center mb-4 text-center">
+                <p id="emotional-text" class="font-literary text-2xl sm:text-3xl tracking-wide hidden" style="color: var(--text-primary)"></p>
+                <p id="sub-hint-text" class="text-xs mt-1.5 hidden" style="color: var(--text-secondary)"></p>
+            </div>
+
+            <!-- زر إنهاء الجلسة -->
+            <div class="pointer-events-auto">
+                <button id="exit-btn" class="subtle-pill-btn px-6 py-2.5 rounded-full text-xs sm:text-sm font-normal cursor-pointer">
+                    إنهاء الجلسة
+                </button>
+            </div>
+        </footer>
+    </section>
+
+
+    <!-- ==================== 3. نافذة تأكيد الإنهاء بعد البكاء الشديد ==================== -->
+    <div id="confirm-exit-modal" class="screen-transition hidden-screen fixed inset-0 z-40 flex items-center justify-center px-5" style="background: rgba(15, 15, 16, 0.45); backdrop-filter: blur(6px);">
+        <div class="w-full max-w-sm rounded-3xl p-7 text-center shadow-2xl border" style="background: var(--modal-bg); border-color: var(--pill-border);">
+            <h2 class="font-literary text-2xl sm:text-3xl mb-2.5 leading-snug" style="color: var(--text-primary)">
+                اذهب واستمتع وضيّع وقتك 💔
+            </h2>
+            <p class="text-sm mb-7 font-light" style="color: var(--text-secondary)">
+                هل أنت متأكد أنك تريد إنهاء جلسة المذاكرة؟
+            </p>
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <button id="resume-study-btn" class="pencil-btn w-full sm:w-auto px-6 py-2.5 rounded-full text-sm font-medium cursor-pointer">
+                    العودة للمذاكرة
+                </button>
+                <button id="confirm-end-btn" class="subtle-pill-btn w-full sm:w-auto px-6 py-2.5 rounded-full text-sm cursor-pointer">
+                    تأكيد الإنهاء
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ==================== 4. شاشة ملخص الجلسة الهادئ (عند الخروج) ==================== -->
+    <div id="summary-overlay" class="screen-transition hidden-screen fixed inset-0 z-30 backdrop-blur-md flex flex-col items-center justify-center px-6 text-center" style="background: var(--modal-bg);">
+        <p id="summary-title" class="font-literary text-2xl sm:text-3xl mb-2" style="color: var(--text-primary)">انتهت الجلسة</p>
+        <p id="summary-duration" class="text-sm mb-8" dir="ltr" style="color: var(--text-secondary)">00:00:00</p>
+        <div class="flex items-center gap-3">
+            <button id="return-home-btn" class="pencil-btn px-8 py-3 rounded-full text-sm font-medium cursor-pointer">
+                العودة للبداية
+            </button>
+            <button id="summary-history-btn" class="subtle-pill-btn px-5 py-3 rounded-full text-sm cursor-pointer">
+                السجل
+            </button>
+        </div>
+    </div>
+
+
+    <!-- ==================== 5. نافذة سجل جلسات المذاكرة ==================== -->
+    <div id="history-modal" class="screen-transition hidden-screen fixed inset-0 z-50 flex items-center justify-center px-4 py-6" style="background: rgba(15, 15, 16, 0.45); backdrop-filter: blur(6px);">
+        <div class="w-full max-w-md max-h-[82vh] flex flex-col rounded-3xl p-6 shadow-2xl border" style="background: var(--modal-bg); border-color: var(--pill-border);">
+            <div class="flex items-center justify-between pb-4 mb-4 border-b" style="border-color: var(--pill-border);">
+                <div>
+                    <h3 class="font-literary text-2xl" style="color: var(--text-primary)">سجل جلسات المذاكرة</h3>
+                    <p id="history-subtitle" class="text-xs mt-0.5" style="color: var(--text-secondary)">متابعة هادئة لأوقات تركيزك</p>
+                </div>
+                <button id="history-close-btn" class="subtle-pill-btn w-8 h-8 rounded-full flex items-center justify-center cursor-pointer" aria-label="إغلاق السجل">
+                    ✕
+                </button>
+            </div>
+
+            <!-- قائمة الجلسات -->
+            <div id="history-list" class="flex-1 overflow-y-auto custom-scroll space-y-2.5 pr-1">
+                <!-- تُملأ ديناميكياً -->
+            </div>
+
+            <div class="pt-4 mt-3 border-t flex items-center justify-between text-xs" style="border-color: var(--pill-border); color: var(--text-muted);">
+                <span id="total-study-summary">إجمالي الجلسات: 0</span>
+                <button id="clear-history-btn" class="hover:underline cursor-pointer opacity-75 hover:opacity-100">
+                    مسح السجل
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * محرك الرسم الواقعي للعينين ونظام الفيزياء المتطور للدموع وإدارة الجلسة
+         * ============================================================================
+         */
+
+        // الثوابت الزمنية (ساعة واحدة = 3600 ثانية، 5 دقائق إضافية = 300 ثانية)
+        const ONE_HOUR_SECONDS = 3600;
+        const FIVE_MINUTES_SECONDS = 300;
+        const STORAGE_KEYS = {
+            THEME: 'muraqib_theme_v1',
+            SESSIONS: 'muraqib_sessions_v1'
+        };
+
+        // حالة التطبيق والجلسة
+        const AppState = {
+            theme: 'light',          // 'light' أو 'dark'
+            themeBlend: 0,           // انتقال بصري سلس بين 0 (نهاري) و 1 (ليلي)
+            isRunning: false,
+            startTimeMs: 0,
+            sessionStartDateObj: null,
+            elapsedSeconds: 0,
+            timerInterval: null,
+            sessionRecorded: false,  // لمنع تسجيل الجلسة أكثر من مرة
+            
+            // حالات محاولات الخروج والدموع:
+            // 0: طبيعي (تركيز هادئ)
+            // 1: المحاولة الأولى للخروج قبل ساعة ("عالأقل كمل الصفحة دي" + دمعة خفيفة)
+            // 2: المحاولة الثانية للخروج ("ودّع أحلامك" + انهيار دموع غزير)
+            // 3: لحظة تأكيد الإنهاء النهائي (تدفق أخير للدموع قبل الإغلاق)
+            exitAttempts: 0,
+            firstAttemptTimestampSec: null,
+            emotionalLevel: 0,
+            targetEmotionalLevel: 0,
+
+            // إجهاد العينين التدريجي (0.0 إلى 1.0)
+            eyeFatigue: 0,
+
+            // متغيرات حركة العين والرمش
+            blinkProgress: 0,
+            isBlinking: false,
+            blinkDir: 1,
+            nextBlinkTime: 0,
+            gazeX: 0,
+            gazeY: 0,
+            targetGazeX: 0,
+            targetGazeY: 0,
+            nextGazeShiftTime: 0,
+
+            // نظام الدموع المتطور (طبقات متجمعة + مسارات سائلة + قطرات منفصلة)
+            tears: [],
+            tearStreams: [],         // مسارات دموع مستمرة ومتعددة لكل عين
+            wetnessLeft: 0,
+            wetnessRight: 0,
+            lowerPoolLeft: 0,        // تجمع الماء على الجفن السفلي الأيسر
+            lowerPoolRight: 0,       // تجمع الماء على الجفن السفلي الأيمن
+            lastTearSpawnTime: 0
+        };
+
+        // عناصر واجهة المستخدم
+        const UI = {
+            startScreen: document.getElementById('start-screen'),
+            studyScreen: document.getElementById('study-screen'),
+            summaryOverlay: document.getElementById('summary-overlay'),
+            confirmExitModal: document.getElementById('confirm-exit-modal'),
+            historyModal: document.getElementById('history-modal'),
+            startBtn: document.getElementById('start-btn'),
+            exitBtn: document.getElementById('exit-btn'),
+            resumeStudyBtn: document.getElementById('resume-study-btn'),
+            confirmEndBtn: document.getElementById('confirm-end-btn'),
+            returnHomeBtn: document.getElementById('return-home-btn'),
+            summaryHistoryBtn: document.getElementById('summary-history-btn'),
+            historyOpenBtn: document.getElementById('history-open-btn'),
+            historyCloseBtn: document.getElementById('history-close-btn'),
+            clearHistoryBtn: document.getElementById('clear-history-btn'),
+            historyList: document.getElementById('history-list'),
+            historyCountBadge: document.getElementById('history-count-badge'),
+            totalStudySummary: document.getElementById('total-study-summary'),
+            timerDisplay: document.getElementById('timer-display'),
+            goalBadge: document.getElementById('goal-complete-badge'),
+            emotionalText: document.getElementById('emotional-text'),
+            subHintText: document.getElementById('sub-hint-text'),
+            summaryTitle: document.getElementById('summary-title'),
+            summaryDuration: document.getElementById('summary-duration'),
+            lastSessionNote: document.getElementById('last-session-note'),
+            themeButtons: document.querySelectorAll('.theme-toggle-btn'),
+            canvas: document.getElementById('eyes-canvas'),
+            ctx: document.getElementById('eyes-canvas').getContext('2d')
+        };
+
+        // متغيرات أبعاد اللوحة
+        let canvasWidth = 0;
+        let canvasHeight = 0;
+        let dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+
+        // تخزين البنية الثابتة لشعيرات الحواجب والرموش والقزحية
+        let proceduralAssets = {
+            initialized: false,
+            leftBrowHairs: [],
+            rightBrowHairs: [],
+            leftUpperLashes: [],
+            rightUpperLashes: [],
+            leftLowerLashes: [],
+            rightLowerLashes: [],
+            irisFibers: [],
+            skinPores: []
+        };
+
+        /**
+         * ============================================================================
+         * 1. إدارة الوضع الليلي والنهاري مع الحفظ التلقائي
+         * ============================================================================
+         */
+        function loadSavedPreferences() {
+            try {
+                const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
+                if (savedTheme === 'dark' || savedTheme === 'light') {
+                    applyTheme(savedTheme, true);
+                } else {
+                    applyTheme('light', true);
+                }
+            } catch (e) {
+                applyTheme('light', true);
+            }
+        }
+
+        function applyTheme(themeName, instant = false) {
+            AppState.theme = themeName;
+            document.documentElement.setAttribute('data-theme', themeName);
+            if (instant) {
+                AppState.themeBlend = themeName === 'dark' ? 1 : 0;
+            }
+            updateThemeIcons();
+            try {
+                localStorage.setItem(STORAGE_KEYS.THEME, themeName);
+            } catch (e) { /* تجاهل في حال تقييد التخزين */ }
+        }
+
+        function toggleTheme() {
+            const nextTheme = AppState.theme === 'light' ? 'dark' : 'light';
+            applyTheme(nextTheme, false);
+        }
+
+        function updateThemeIcons() {
+            const sunIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`;
+            const moonIcon = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`;
+            UI.themeButtons.forEach(btn => {
+                btn.innerHTML = AppState.theme === 'dark' ? sunIcon : moonIcon;
+            });
+        }
+
+        /**
+         * ============================================================================
+         * 2. تهيئة التفاصيل الفنية الدقيقة (الحواجب المُحسّنة، الرموش، ألياف القزحية)
+         * ============================================================================
+         */
+        function initProceduralArtDetails() {
+            if (proceduralAssets.initialized) return;
+
+            // توليد شعيرات الحاجب بتحسين فني دقيق:
+            // انحناء أكثر انسيابية، تدرج طبيعي في الكثافة، واختلاف طفيف غير مصطنع بين الحاجبين
+            const generateBrow = (isLeft) => {
+                const hairs = [];
+                const totalHairs = 195;
+                const asymmetrySeed = isLeft ? 0.03 : -0.025;
+
+                for (let i = 0; i < totalHairs; i++) {
+                    const t = i / (totalHairs - 1); // 0 عند المدمع (بداية الحاجب) -> 1 عند الذيل الخارجي
+                    
+                    // منحنى كثافة وطول الشعيرات: تبدأ ناعمة ومتجهة للأعلى، تزداد كثافة في الوسط، وتستدق بنعومة عند الذيل
+                    const headSoftness = Math.min(1, t * 5.5 + 0.35);
+                    const tailTaper = Math.pow(1 - Math.max(0, (t - 0.58) / 0.42), 0.72);
+                    const archBody = Math.sin(t * Math.PI * 0.88 + 0.14);
+
+                    // اتجاه الشعيرات التشريحي الواقعي:
+                    // في البداية (t < 0.2): شعيرات صاعدة للأعلى ومائلة قليلاً للخارج
+                    // في المنتصف (0.2..0.65): تتقارب نحو محور الحاجب (تلتقي شعيرات علوية وسفلية بنعومة)
+                    // في الذيل (t > 0.65): تنساب للأسفل والخارج بزاوية ناعمة
+                    const isUpperRow = (i % 2 === 0);
+                    let baseAngle;
+                    if (t < 0.22) {
+                        // شعيرات بداية الحاجب تتجه للأعلى مع ميلان خفيف
+                        const localT = t / 0.22;
+                        baseAngle = isLeft
+                            ? (-1.38 + localT * 0.68)
+                            : (-Math.PI + 1.38 - localT * 0.68);
+                    } else if (t < 0.65) {
+                        // شعيرات الجسم: صف علوي يميل للأسفل قليلاً وصف سفلي يميل للأعلى ليتداخلا بواقعية
+                        const rowBias = isUpperRow ? 0.14 : -0.15;
+                        const midT = (t - 0.22) / 0.43;
+                        baseAngle = isLeft
+                            ? (-0.65 + midT * 0.72 + rowBias)
+                            : (-Math.PI + 0.65 - midT * 0.72 - rowBias);
+                    } else {
+                        // ذيل الحاجب: انسياب ناعم مع قوس الحاجب
+                        const tailT = (t - 0.65) / 0.35;
+                        const rowBias = isUpperRow ? 0.08 : -0.06;
+                        baseAngle = isLeft
+                            ? (0.08 + tailT * 0.38 + rowBias)
+                            : (-Math.PI - 0.08 - tailT * 0.38 - rowBias);
+                    }
+
+                    // توزيع عمودي ناعم داخل عرض الحاجب لتجنب الحواف الحادة
+                    const spreadBias = isUpperRow ? -0.35 : 0.35;
+                    const yOffset = (spreadBias + (Math.random() - 0.5) * 0.75) * (0.45 + tailTaper * 0.55);
+
+                    hairs.push({
+                        t: t,
+                        yOffset: yOffset,
+                        length: (0.38 + archBody * 0.52) * tailTaper * (0.82 + Math.random() * 0.34),
+                        angleBase: baseAngle + asymmetrySeed,
+                        angleOffset: (Math.random() - 0.5) * 0.13,
+                        thickness: (0.55 + archBody * 0.65) * (0.55 + tailTaper * 0.45) * (0.85 + Math.random() * 0.3),
+                        shade: 24 + Math.floor(Math.random() * 42),
+                        alpha: (0.42 + headSoftness * 0.36) * (0.45 + tailTaper * 0.55),
+                        curve: (isLeft ? -1 : 1) * (0.12 + Math.random() * 0.18)
+                    });
+                }
+                return hairs;
+            };
+
+            proceduralAssets.leftBrowHairs = generateBrow(true);
+            proceduralAssets.rightBrowHairs = generateBrow(false);
+
+            // توليد الرموش العلوية المتشابكة والمتجمعة في خصلات فنية
+            const generateUpperLashes = (isLeft) => {
+                const lashes = [];
+                const count = 48;
+                for (let i = 0; i < count; i++) {
+                    const t = i / (count - 1);
+                    const arch = Math.sin(t * Math.PI * 0.85 + 0.15);
+                    const cluster = Math.sin(t * 28) * 0.11;
+                    lashes.push({
+                        t: t,
+                        length: (0.45 + arch * 0.75 + (t > 0.55 ? (t - 0.55) * 0.45 : 0)) * (0.85 + Math.random() * 0.3),
+                        curl: 0.25 + t * 0.35 + (Math.random() - 0.5) * 0.12,
+                        lean: (isLeft ? -1 : 1) * (0.55 - t * 1.35) + cluster,
+                        thickness: 0.9 + arch * 0.85 + Math.random() * 0.4,
+                        alpha: 0.65 + arch * 0.3
+                    });
+                }
+                return lashes;
+            };
+
+            proceduralAssets.leftUpperLashes = generateUpperLashes(true);
+            proceduralAssets.rightUpperLashes = generateUpperLashes(false);
+
+            // توليد الرموش السفلية الدقيقة والخفيفة
+            const generateLowerLashes = (isLeft) => {
+                const lashes = [];
+                const count = 28;
+                for (let i = 0; i < count; i++) {
+                    const t = 0.12 + (i / (count - 1)) * 0.82;
+                    const arch = Math.sin(t * Math.PI);
+                    lashes.push({
+                        t: t,
+                        length: (0.22 + arch * 0.32) * (0.8 + Math.random() * 0.4),
+                        lean: (isLeft ? -1 : 1) * (0.35 - t * 0.95),
+                        thickness: 0.55 + Math.random() * 0.45,
+                        alpha: 0.35 + arch * 0.35
+                    });
+                }
+                return lashes;
+            };
+
+            proceduralAssets.leftLowerLashes = generateLowerLashes(true);
+            proceduralAssets.rightLowerLashes = generateLowerLashes(false);
+
+            // توليد ألياف القزحية الشعاعية الدقيقة
+            for (let i = 0; i < 160; i++) {
+                const angle = (i / 160) * Math.PI * 2 + (Math.random() - 0.5) * 0.04;
+                proceduralAssets.irisFibers.push({
+                    angle: angle,
+                    innerR: 0.36 + Math.random() * 0.14,
+                    outerR: 0.86 + Math.random() * 0.11,
+                    wave: (Math.random() - 0.5) * 0.08,
+                    isLight: Math.random() > 0.42,
+                    alpha: 0.15 + Math.random() * 0.32,
+                    width: 0.5 + Math.random() * 0.9
+                });
+            }
+
+            // نقاط إضاءة دقيقة لملمس البشرة تحت العين
+            for (let i = 0; i < 90; i++) {
+                proceduralAssets.skinPores.push({
+                    xNorm: (Math.random() - 0.5) * 2.2,
+                    yNorm: 0.35 + Math.random() * 0.65,
+                    r: 0.4 + Math.random() * 0.9,
+                    alpha: 0.08 + Math.random() * 0.18
+                });
+            }
+
+            proceduralAssets.initialized = true;
+        }
+
+        /**
+         * ضبط أبعاد اللوحة (Canvas)
+         */
+        function resizeCanvas() {
+            const container = document.getElementById('canvas-container');
+            canvasWidth = container.clientWidth;
+            canvasHeight = container.clientHeight;
+            dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+
+            UI.canvas.width = Math.floor(canvasWidth * dpr);
+            UI.canvas.height = Math.floor(canvasHeight * dpr);
+            UI.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        /**
+         * حساب إحداثيات ومقاييس العينين (محافظ تماماً على الحجم والموضع الأصلي)
+         */
+        function getEyeMetrics() {
+            const isPortrait = canvasHeight > canvasWidth;
+            let eyeWidth = isPortrait
+                ? Math.min(canvasWidth * 0.33, canvasHeight * 0.19)
+                : Math.min(canvasWidth * 0.23, canvasHeight * 0.34);
+
+            eyeWidth = Math.max(105, Math.min(eyeWidth, 255));
+            const eyeHeight = eyeWidth * 0.48;
+            const eyeSpacing = eyeWidth * 1.48;
+
+            const centerX = canvasWidth * 0.5;
+            const centerY = canvasHeight * (isPortrait ? 0.43 : 0.45);
+
+            return {
+                centerX,
+                centerY,
+                eyeWidth,
+                eyeHeight,
+                leftEyeX: centerX - eyeSpacing * 0.5,
+                rightEyeX: centerX + eyeSpacing * 0.5,
+                irisRadius: eyeHeight * 0.64
+            };
+        }
+
+        /**
+         * دالة مساعدة لدمج الألوان بسلاسة بين الوضع النهاري والليلي
+         */
+        function mixThemeValue(lightVal, darkVal, blend) {
+            return lightVal + (darkVal - lightVal) * blend;
+        }
+
+        /**
+         * ============================================================================
+         * طبقات الرسم الواقعي للعين الواحدة (تظليل، إجهاد تدريجي، قزحية، جفون، حواجب)
+         * ============================================================================
+         */
+        function drawSingleEye(ctx, metrics, isLeft, state) {
+            const cx = isLeft ? metrics.leftEyeX : metrics.rightEyeX;
+            const cy = metrics.centerY;
+            const w = metrics.eyeWidth;
+            const h = metrics.eyeHeight;
+            const dir = isLeft ? 1 : -1;
+            const darkBlend = state.themeBlend; // 0 = نهاري، 1 = ليلي
+
+            // تأثير الحزن والإجهاد على العين والجفن
+            const sadness = Math.min(state.emotionalLevel, 2) * 0.5; // 0 إلى 1
+            const fatigue = state.eyeFatigue; // 0 إلى 1 (تعب تدريجي من المذاكرة)
+            const blink = state.blinkProgress;
+
+            ctx.save();
+
+            // ------------------------------------------------------------------
+            // الطبقة 1: التظليل الفحمي الناعم لمحجر العين وجسر الأنف
+            // ------------------------------------------------------------------
+            const shadowRGB = darkBlend > 0.5 ? '8, 9, 11' : '32, 30, 28';
+            const shadowAlphaBoost = 1 + darkBlend * 0.45 + fatigue * 0.22;
+
+            const socketGrad = ctx.createRadialGradient(
+                cx + dir * w * 0.08, cy - h * 0.1, w * 0.1,
+                cx + dir * w * 0.05, cy + h * 0.05, w * 0.95
+            );
+            socketGrad.addColorStop(0, `rgba(${shadowRGB}, ${0.24 * shadowAlphaBoost})`);
+            socketGrad.addColorStop(0.45, `rgba(${shadowRGB}, ${0.13 * shadowAlphaBoost})`);
+            socketGrad.addColorStop(0.75, `rgba(${shadowRGB}, ${0.05 * shadowAlphaBoost})`);
+            socketGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+            ctx.fillStyle = socketGrad;
+            ctx.beginPath();
+            ctx.ellipse(cx + dir * w * 0.06, cy, w * 0.95, h * 1.45, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // تظليل إجهاد خفيف تحت الجفن السفلي يظهر تدريجياً مع طول المذاكرة
+            if (fatigue > 0.02) {
+                const fatigueShadow = ctx.createRadialGradient(
+                    cx, cy + h * 0.48, w * 0.06,
+                    cx, cy + h * 0.52, w * 0.58
+                );
+                fatigueShadow.addColorStop(0, `rgba(72, 48, 52, ${fatigue * 0.14})`);
+                fatigueShadow.addColorStop(0.6, `rgba(55, 42, 45, ${fatigue * 0.07})`);
+                fatigueShadow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                ctx.fillStyle = fatigueShadow;
+                ctx.beginPath();
+                ctx.ellipse(cx, cy + h * 0.52, w * 0.56, h * 0.42, 0, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // ظل جسر الأنف الداخلي العميق
+            const noseShadowGrad = ctx.createRadialGradient(
+                cx + dir * w * 0.58, cy + h * 0.15, w * 0.04,
+                cx + dir * w * 0.55, cy + h * 0.2, w * 0.48
+            );
+            noseShadowGrad.addColorStop(0, `rgba(${shadowRGB}, ${0.26 * shadowAlphaBoost})`);
+            noseShadowGrad.addColorStop(0.6, `rgba(${shadowRGB}, ${0.08 * shadowAlphaBoost})`);
+            noseShadowGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = noseShadowGrad;
+            ctx.beginPath();
+            ctx.ellipse(cx + dir * w * 0.56, cy + h * 0.18, w * 0.45, h * 1.1, dir * -0.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            // نقاط الإضاءة الدقيقة تحت العين
+            const poreAlphaScale = mixThemeValue(1, 0.35, darkBlend);
+            proceduralAssets.skinPores.forEach(pore => {
+                const px = cx + pore.xNorm * w * 0.36;
+                const py = cy + h * 0.52 + pore.yNorm * h * 0.65;
+                ctx.fillStyle = `rgba(255, 255, 255, ${pore.alpha * poreAlphaScale})`;
+                ctx.beginPath();
+                ctx.arc(px, py, pore.r * (w / 180), 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // ------------------------------------------------------------------
+            // الطبقة 2: تحديد فتحة العين التشريحية (الجفن العلوي والسفلي)
+            // ------------------------------------------------------------------
+            const innerX = cx + dir * (w * 0.52);
+            const innerY = cy + h * 0.09;
+            const outerX = cx - dir * (w * 0.52);
+            const outerY = cy - h * 0.03 + sadness * h * 0.06;
+
+            // ارتخاء طفيف جداً في الجفن العلوي عند الإجهاد الطويل
+            const fatigueDroop = fatigue * 0.065;
+            const openFactor = (1 - blink * 0.96) * (1 - fatigueDroop);
+            const upperArchHeight = h * (0.64 - sadness * 0.08) * openFactor;
+            const lowerArchDepth = h * (0.48 - sadness * 0.04) * (1 - blink * 0.25);
+
+            const buildEyeOpeningPath = () => {
+                ctx.beginPath();
+                ctx.moveTo(innerX, innerY);
+                ctx.bezierCurveTo(
+                    cx + dir * w * 0.24, cy - upperArchHeight * 1.12 - sadness * h * 0.1,
+                    cx - dir * w * 0.22, cy - upperArchHeight * 1.05,
+                    outerX, outerY
+                );
+                ctx.bezierCurveTo(
+                    cx - dir * w * 0.22, cy + lowerArchDepth * 1.05,
+                    cx + dir * w * 0.24, cy + lowerArchDepth * 0.98,
+                    innerX, innerY
+                );
+                ctx.closePath();
+            };
+
+            // ------------------------------------------------------------------
+            // الطبقة 3: بياض العين (Sclera) + احمرار الإجهاد التدريجي الطبيعي
+            // ------------------------------------------------------------------
+            ctx.save();
+            buildEyeOpeningPath();
+            ctx.clip();
+
+            // تدرج بياض العين متوازن مع الوضع النهاري والليلي (هادئ وغير ساطع بشكل مزعج ليلاً)
+            const scleraCenter = darkBlend > 0.5 ? '#dcdad4' : '#fcfbf9';
+            const scleraMid    = darkBlend > 0.5 ? '#c8c5be' : '#ebe8e2';
+            const scleraEdge   = darkBlend > 0.5 ? '#9e9b93' : '#c7c2b9';
+            const scleraDeep   = darkBlend > 0.5 ? '#75726b' : '#99948b';
+
+            const scleraGrad = ctx.createRadialGradient(
+                cx + state.gazeX * w * 0.05, cy + state.gazeY * h * 0.05, w * 0.08,
+                cx, cy, w * 0.58
+            );
+            scleraGrad.addColorStop(0, scleraCenter);
+            scleraGrad.addColorStop(0.62, scleraMid);
+            scleraGrad.addColorStop(0.88, scleraEdge);
+            scleraGrad.addColorStop(1, scleraDeep);
+
+            ctx.fillStyle = scleraGrad;
+            ctx.fillRect(cx - w * 0.65, cy - h * 0.85, w * 1.3, h * 1.7);
+
+            // حالة إجهاد العينين: احمرار وردي خفيف جداً وناعم حول أطراف العين والجفن
+            if (fatigue > 0.01) {
+                const fatiguePinkAlpha = fatigue * 0.135; // ناعم جداً وغير دموي إطلاقاً
+                const fatigueGrad = ctx.createRadialGradient(cx, cy, w * 0.24, cx, cy, w * 0.55);
+                fatigueGrad.addColorStop(0, 'rgba(205, 130, 132, 0)');
+                fatigueGrad.addColorStop(0.62, `rgba(202, 126, 128, ${fatiguePinkAlpha * 0.45})`);
+                fatigueGrad.addColorStop(1, `rgba(192, 112, 116, ${fatiguePinkAlpha})`);
+                ctx.fillStyle = fatigueGrad;
+                ctx.fillRect(cx - w * 0.65, cy - h * 0.85, w * 1.3, h * 1.7);
+            }
+
+            // احمرار طفيف إضافي عند البكاء الشديد (الحالة 2)
+            if (state.emotionalLevel > 0.2) {
+                const tearRedness = Math.min((state.emotionalLevel - 0.2) / 1.8, 1) * 0.16;
+                const redGrad = ctx.createRadialGradient(cx, cy, w * 0.22, cx, cy, w * 0.56);
+                redGrad.addColorStop(0, 'rgba(185, 100, 98, 0)');
+                redGrad.addColorStop(1, `rgba(180, 94, 92, ${tearRedness})`);
+                ctx.fillStyle = redGrad;
+                ctx.fillRect(cx - w * 0.65, cy - h * 0.85, w * 1.3, h * 1.7);
+            }
+
+            // لحمية مدمع العين (Caruncle)
+            const caruncleGrad = ctx.createRadialGradient(
+                innerX - dir * w * 0.03, innerY, 1,
+                innerX - dir * w * 0.03, innerY, w * 0.11
+            );
+            caruncleGrad.addColorStop(0, `rgba(145, 112, 110, ${0.52 + fatigue * 0.12})`);
+            caruncleGrad.addColorStop(0.7, 'rgba(165, 145, 142, 0.25)');
+            caruncleGrad.addColorStop(1, 'rgba(235, 232, 226, 0)');
+            ctx.fillStyle = caruncleGrad;
+            ctx.beginPath();
+            ctx.arc(innerX - dir * w * 0.03, innerY, w * 0.11, 0, Math.PI * 2);
+            ctx.fill();
+
+            // ------------------------------------------------------------------
+            // الطبقة 4: القزحية الواقعية (Iris) والبؤبؤ (Pupil) والانعكاسات
+            // ------------------------------------------------------------------
+            const irisX = cx + state.gazeX * (w * 0.075);
+            const irisY = cy - h * 0.02 + state.gazeY * (h * 0.06);
+            const irisR = metrics.irisRadius;
+
+            const irisBaseGrad = ctx.createRadialGradient(
+                irisX, irisY, irisR * 0.25,
+                irisX, irisY, irisR
+            );
+            irisBaseGrad.addColorStop(0, '#5a768a');
+            irisBaseGrad.addColorStop(0.45, '#466175');
+            irisBaseGrad.addColorStop(0.82, '#2b3d4a');
+            irisBaseGrad.addColorStop(1, '#182128');
+
+            ctx.fillStyle = irisBaseGrad;
+            ctx.beginPath();
+            ctx.arc(irisX, irisY, irisR, 0, Math.PI * 2);
+            ctx.fill();
+
+            // ألياف القزحية الشعاعية الدقيقة
+            ctx.save();
+            ctx.translate(irisX, irisY);
+            proceduralAssets.irisFibers.forEach(fiber => {
+                const cosA = Math.cos(fiber.angle);
+                const sinA = Math.sin(fiber.angle);
+                const cosMid = Math.cos(fiber.angle + fiber.wave);
+                const sinMid = Math.sin(fiber.angle + fiber.wave);
+
+                ctx.strokeStyle = fiber.isLight
+                    ? `rgba(175, 202, 220, ${fiber.alpha})`
+                    : `rgba(22, 32, 40, ${fiber.alpha * 1.15})`;
+                ctx.lineWidth = fiber.width * (irisR / 55);
+
+                ctx.beginPath();
+                ctx.moveTo(cosA * irisR * fiber.innerR, sinA * irisR * fiber.innerR);
+                ctx.quadraticCurveTo(
+                    cosMid * irisR * ((fiber.innerR + fiber.outerR) * 0.5),
+                    sinMid * irisR * ((fiber.innerR + fiber.outerR) * 0.5),
+                    cosA * irisR * fiber.outerR,
+                    sinA * irisR * fiber.outerR
+                );
+                ctx.stroke();
+            });
+
+            // حلقة الياقة الداخلية حول البؤبؤ
+            ctx.strokeStyle = 'rgba(185, 208, 222, 0.28)';
+            ctx.lineWidth = irisR * 0.045;
+            ctx.beginPath();
+            ctx.arc(0, 0, irisR * 0.46, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // الحلقة الداكنة الخارجية للقزحية
+            ctx.strokeStyle = 'rgba(18, 22, 26, 0.85)';
+            ctx.lineWidth = irisR * 0.085;
+            ctx.beginPath();
+            ctx.arc(0, 0, irisR * 0.96, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // البؤبؤ (يتسع قليلاً في الوضع الليلي وعند الحزن)
+            const pupilRadius = irisR * (0.34 + sadness * 0.045 + darkBlend * 0.03);
+            const pupilGrad = ctx.createRadialGradient(0, 0, pupilRadius * 0.2, 0, 0, pupilRadius);
+            pupilGrad.addColorStop(0, '#08090a');
+            pupilGrad.addColorStop(0.85, '#111315');
+            pupilGrad.addColorStop(1, 'rgba(17, 19, 21, 0.85)');
+
+            ctx.fillStyle = pupilGrad;
+            ctx.beginPath();
+            ctx.arc(0, 0, pupilRadius, 0, Math.PI * 2);
+            ctx.fill();
+
+            // انعكاس الضوء الرئيسي (ينخفض بريقه بشكل طفيف جداً عند الإجهاد لإعطاء إحساس التعب الهادئ)
+            const catchlightOpacity = 0.92 - fatigue * 0.16;
+            ctx.fillStyle = `rgba(255, 255, 255, ${catchlightOpacity})`;
+            ctx.beginPath();
+            ctx.ellipse(-irisR * 0.26, -irisR * 0.28, irisR * 0.14, irisR * 0.10, -0.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // انعكاس ضوئي ثانوي ناعم
+            ctx.fillStyle = `rgba(255, 255, 255, ${0.42 - fatigue * 0.1})`;
+            ctx.beginPath();
+            ctx.arc(irisR * 0.24, irisR * 0.26, irisR * 0.055, 0, Math.PI * 2);
+            ctx.fill();
+
+            // لمعان مائي إضافي على حافة القزحية السفلية عند تجمع الدموع
+            if (state.emotionalLevel > 0.1) {
+                const tearGlintAlpha = Math.min(state.emotionalLevel * 0.35, 0.72);
+                ctx.strokeStyle = `rgba(255, 255, 255, ${tearGlintAlpha})`;
+                ctx.lineWidth = irisR * 0.05;
+                ctx.beginPath();
+                ctx.arc(0, 0, irisR * 0.82, Math.PI * 0.22, Math.PI * 0.78);
+                ctx.stroke();
+            }
+
+            ctx.restore();
+
+            // ------------------------------------------------------------------
+            // الطبقة 5: ظل الجفن العلوي الساقط على مقلة العين والقزحية
+            // ------------------------------------------------------------------
+            const upperLidShadow = ctx.createLinearGradient(
+                cx, cy - upperArchHeight * 1.1,
+                cx, cy + h * 0.15
+            );
+            upperLidShadow.addColorStop(0, 'rgba(18, 17, 16, 0.68)');
+            upperLidShadow.addColorStop(0.32, 'rgba(24, 23, 21, 0.26)');
+            upperLidShadow.addColorStop(0.65, 'rgba(24, 23, 21, 0.03)');
+            upperLidShadow.addColorStop(1, 'rgba(24, 23, 21, 0)');
+
+            ctx.fillStyle = upperLidShadow;
+            ctx.fillRect(cx - w * 0.65, cy - h * 0.85, w * 1.3, h * 1.7);
+
+            ctx.restore(); // إنهاء قص فتحة العين (clip)
+
+            // ------------------------------------------------------------------
+            // الطبقة 6: طيّة الجفن العلوي وحواف الجفون وتجمع الماء على الجفن السفلي
+            // ------------------------------------------------------------------
+            ctx.save();
+            const strokeBaseRGB = darkBlend > 0.5 ? '210, 206, 198' : '38, 35, 32';
+            const lashBaseHex = darkBlend > 0.5 ? '#c9c5bd' : '#181715';
+            const lashRGB = darkBlend > 0.5 ? '205, 201, 193' : '20, 19, 18';
+
+            const creaseOffset = h * (0.28 + blink * 0.25 - sadness * 0.05);
+            ctx.strokeStyle = `rgba(${strokeBaseRGB}, ${0.58 - darkBlend * 0.18})`;
+            ctx.lineWidth = Math.max(1.2, w * 0.0085);
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(innerX - dir * w * 0.06, innerY - h * 0.12);
+            ctx.bezierCurveTo(
+                cx + dir * w * 0.22, cy - upperArchHeight - creaseOffset - sadness * h * 0.12,
+                cx - dir * w * 0.25, cy - upperArchHeight - creaseOffset * 0.88,
+                outerX + dir * w * 0.03, outerY - h * 0.12
+            );
+            ctx.stroke();
+
+            // تظليل ناعم فوق طية الجفن العلوي
+            const creaseShadow = ctx.createLinearGradient(
+                cx, cy - upperArchHeight - creaseOffset * 1.6,
+                cx, cy - upperArchHeight - creaseOffset * 0.4
+            );
+            creaseShadow.addColorStop(0, 'rgba(0, 0, 0, 0)');
+            creaseShadow.addColorStop(0.5, `rgba(${shadowRGB}, ${0.16 + fatigue * 0.08})`);
+            creaseShadow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = creaseShadow;
+            ctx.beginPath();
+            ctx.ellipse(cx, cy - upperArchHeight - creaseOffset * 0.9, w * 0.48, h * 0.24, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // خط الجفن العلوي الكثيف
+            ctx.strokeStyle = lashBaseHex;
+            ctx.lineWidth = Math.max(2.2, w * 0.017);
+            ctx.beginPath();
+            ctx.moveTo(innerX, innerY);
+            ctx.bezierCurveTo(
+                cx + dir * w * 0.24, cy - upperArchHeight * 1.12 - sadness * h * 0.1,
+                cx - dir * w * 0.22, cy - upperArchHeight * 1.05,
+                outerX, outerY
+            );
+            ctx.stroke();
+
+            // حافة الجفن السفلي (Waterline) - تتلون بلون وردي باهت جداً عند الإجهاد أو البكاء
+            const rimRedBoost = Math.max(fatigue * 0.4, sadness * 0.6);
+            if (rimRedBoost > 0.02) {
+                ctx.strokeStyle = `rgba(185, 118, 120, ${0.32 * rimRedBoost})`;
+                ctx.lineWidth = Math.max(1.6, w * 0.011);
+                ctx.beginPath();
+                ctx.moveTo(innerX, innerY);
+                ctx.bezierCurveTo(
+                    cx + dir * w * 0.24, cy + lowerArchDepth * 0.98,
+                    cx - dir * w * 0.22, cy + lowerArchDepth * 1.05,
+                    outerX, outerY
+                );
+                ctx.stroke();
+            }
+
+            ctx.strokeStyle = `rgba(${strokeBaseRGB}, ${0.46 - darkBlend * 0.12})`;
+            ctx.lineWidth = Math.max(1.1, w * 0.0075);
+            ctx.beginPath();
+            ctx.moveTo(innerX, innerY);
+            ctx.bezierCurveTo(
+                cx + dir * w * 0.24, cy + lowerArchDepth * 0.98,
+                cx - dir * w * 0.22, cy + lowerArchDepth * 1.05,
+                outerX, outerY
+            );
+            ctx.stroke();
+
+            // خط خارجي خفيف للجفن السفلي
+            ctx.strokeStyle = `rgba(${strokeBaseRGB}, ${0.32 - darkBlend * 0.1})`;
+            ctx.lineWidth = Math.max(1.0, w * 0.0065);
+            ctx.beginPath();
+            ctx.moveTo(innerX - dir * w * 0.05, innerY + h * 0.05);
+            ctx.bezierCurveTo(
+                cx + dir * w * 0.22, cy + lowerArchDepth * 1.13,
+                cx - dir * w * 0.22, cy + lowerArchDepth * 1.18,
+                outerX + dir * w * 0.02, outerY + h * 0.04
+            );
+            ctx.stroke();
+
+            // تجمع الماء الكثيف على الجفن السفلي (Meniscus Pool) عند البكاء
+            const wetness = isLeft ? state.wetnessLeft : state.wetnessRight;
+            const poolLevel = isLeft ? state.lowerPoolLeft : state.lowerPoolRight;
+            if (wetness > 0.02) {
+                // طبقة مائية شفافة متجمعة على حافة الجفن السفلي
+                ctx.strokeStyle = `rgba(215, 228, 240, ${Math.min(wetness * 0.45, 0.52)})`;
+                ctx.lineWidth = Math.max(2.0, w * (0.014 + poolLevel * 0.018));
+                ctx.beginPath();
+                ctx.moveTo(innerX - dir * w * 0.04, innerY + h * 0.02);
+                ctx.bezierCurveTo(
+                    cx + dir * w * 0.22, cy + lowerArchDepth * 1.02,
+                    cx - dir * w * 0.22, cy + lowerArchDepth * 1.07,
+                    outerX + dir * w * 0.06, outerY + h * 0.03
+                );
+                ctx.stroke();
+
+                // خط انعكاس الضوء الحاد على سطح الماء المتجمع
+                ctx.strokeStyle = `rgba(255, 255, 255, ${Math.min(wetness * 0.88, 0.94)})`;
+                ctx.lineWidth = Math.max(1.4, w * (0.009 + poolLevel * 0.008));
+                ctx.beginPath();
+                ctx.moveTo(innerX - dir * w * 0.06, innerY + h * 0.015);
+                ctx.bezierCurveTo(
+                    cx + dir * w * 0.22, cy + lowerArchDepth * 1.00,
+                    cx - dir * w * 0.22, cy + lowerArchDepth * 1.05,
+                    outerX + dir * w * 0.09, outerY + h * 0.025
+                );
+                ctx.stroke();
+            }
+
+            // ------------------------------------------------------------------
+            // الطبقة 7: الرموش العلوية والسفلية المرسومة شعرة بشعرة
+            // ------------------------------------------------------------------
+            const upperLashes = isLeft ? proceduralAssets.leftUpperLashes : proceduralAssets.rightUpperLashes;
+            const p0u = { x: innerX, y: innerY };
+            const p1u = { x: cx + dir * w * 0.24, y: cy - upperArchHeight * 1.12 - sadness * h * 0.1 };
+            const p2u = { x: cx - dir * w * 0.22, y: cy - upperArchHeight * 1.05 };
+            const p3u = { x: outerX, y: outerY };
+
+            upperLashes.forEach(lash => {
+                const pt = evalCubicBezier(p0u, p1u, p2u, p3u, lash.t);
+                const lashLen = h * 0.42 * lash.length;
+                const verticalDir = -1 + blink * 1.55;
+                const tipX = pt.x + lash.lean * lashLen * 0.72;
+                const tipY = pt.y + verticalDir * lashLen * (1 - blink * 0.35);
+
+                const ctrlX = pt.x + lash.lean * lashLen * 0.22;
+                const ctrlY = pt.y + verticalDir * lashLen * 0.45;
+
+                ctx.strokeStyle = `rgba(${lashRGB}, ${lash.alpha * (1 - darkBlend * 0.15)})`;
+                ctx.lineWidth = lash.thickness * (w / 185);
+                ctx.beginPath();
+                ctx.moveTo(pt.x, pt.y);
+                ctx.quadraticCurveTo(ctrlX, ctrlY, tipX, tipY);
+                ctx.stroke();
+            });
+
+            const lowerLashes = isLeft ? proceduralAssets.leftLowerLashes : proceduralAssets.rightLowerLashes;
+            const p0l = { x: innerX, y: innerY + h * 0.03 };
+            const p1l = { x: cx + dir * w * 0.24, y: cy + lowerArchDepth * 1.08 };
+            const p2l = { x: cx - dir * w * 0.22, y: cy + lowerArchDepth * 1.14 };
+            const p3l = { x: outerX, y: outerY + h * 0.03 };
+
+            lowerLashes.forEach(lash => {
+                const pt = evalCubicBezier(p0l, p1l, p2l, p3l, lash.t);
+                const lashLen = h * 0.26 * lash.length;
+                const tipX = pt.x + lash.lean * lashLen * 0.65;
+                const tipY = pt.y + lashLen;
+
+                ctx.strokeStyle = `rgba(${lashRGB}, ${lash.alpha * 0.85})`;
+                ctx.lineWidth = lash.thickness * (w / 190);
+                ctx.beginPath();
+                ctx.moveTo(pt.x, pt.y);
+                ctx.quadraticCurveTo(pt.x + lash.lean * lashLen * 0.2, pt.y + lashLen * 0.5, tipX, tipY);
+                ctx.stroke();
+            });
+
+            // ------------------------------------------------------------------
+            // الطبقة 8: الحاجب المُحسّن (انسيابية، تظليل ناعم، وتدرج شعيرات واقعي)
+            // ------------------------------------------------------------------
+            drawEyebrow(ctx, cx, cy, w, h, dir, isLeft, sadness, darkBlend);
+
+            ctx.restore();
+        }
+
+        /**
+         * رسم الحاجب المُحسّن بتفاصيل شعيرات القلم الرصاص وتغير تعبيره عند الحزن
+         */
+        function drawEyebrow(ctx, cx, cy, w, h, dir, isLeft, sadness, darkBlend) {
+            const browHairs = isLeft ? proceduralAssets.leftBrowHairs : proceduralAssets.rightBrowHairs;
+            
+            // ضبط التناسب التشريحي لقوس الحاجب مع العين
+            const startX = cx + dir * (w * 0.56);
+            const startY = cy - h * (0.74 + sadness * 0.16);
+            
+            // قمة القوس عند ثلثي الحاجب تقريباً لإعطاء نظرة طبيعية هادئة
+            const peakX = cx - dir * (w * 0.20);
+            const peakY = cy - h * (0.95 - sadness * 0.06);
+            
+            const tailX = cx - dir * (w * 0.65);
+            const tailY = cy - h * (0.71 - sadness * 0.08);
+
+            ctx.save();
+            ctx.lineCap = 'round';
+
+            // 1. تظليل ناعم متدرج أسفل الحاجب (بدون حواف حادة)
+            const browUnderGrad = ctx.createLinearGradient(startX, startY, tailX, tailY);
+            const baseShadeRGB = darkBlend > 0.5 ? '200, 196, 188' : '35, 33, 30';
+            browUnderGrad.addColorStop(0, `rgba(${baseShadeRGB}, 0.08)`);
+            browUnderGrad.addColorStop(0.25, `rgba(${baseShadeRGB}, 0.20)`);
+            browUnderGrad.addColorStop(0.68, `rgba(${baseShadeRGB}, 0.18)`);
+            browUnderGrad.addColorStop(1, `rgba(${baseShadeRGB}, 0.04)`);
+
+            ctx.strokeStyle = browUnderGrad;
+            ctx.lineWidth = h * 0.21;
+            ctx.beginPath();
+            ctx.moveTo(startX - dir * w * 0.04, startY);
+            ctx.quadraticCurveTo(peakX, peakY, tailX + dir * w * 0.04, tailY);
+            ctx.stroke();
+
+            // 2. رسم شعيرات الحاجب بانسيابية عالية وتدرج لوني متوافق مع الوضع النهاري والليلي
+            browHairs.forEach(hair => {
+                const t = hair.t;
+                const invT = 1 - t;
+                const bx = invT * invT * startX + 2 * invT * t * peakX + t * t * tailX;
+                const by = invT * invT * startY + 2 * invT * t * peakY + t * t * tailY;
+
+                const browThickness = h * 0.15 * (1 - Math.pow(t, 1.4) * 0.58);
+                const hairStartX = bx;
+                const hairStartY = by + hair.yOffset * browThickness;
+
+                const len = h * 0.31 * hair.length;
+                const angle = hair.angleBase + hair.angleOffset - sadness * dir * 0.12;
+
+                const hairEndX = hairStartX + Math.cos(angle) * len;
+                const hairEndY = hairStartY + Math.sin(angle) * len;
+
+                const ctrlX = (hairStartX + hairEndX) * 0.5 + hair.curve * len * 0.22;
+                const ctrlY = (hairStartY + hairEndY) * 0.5 - len * 0.10;
+
+                // تكييف درجة لون الشعرة بين القلم الفحمي الداكن (نهاراً) والرصاص الفضي الناعم (ليلاً)
+                const lightTone = hair.shade;
+                const darkTone = 175 + Math.floor(hair.shade * 0.65);
+                const rCol = Math.round(mixThemeValue(lightTone, darkTone, darkBlend));
+                const gCol = Math.round(mixThemeValue(lightTone - 2, darkTone - 3, darkBlend));
+                const bCol = Math.round(mixThemeValue(lightTone - 4, darkTone - 6, darkBlend));
+
+                ctx.strokeStyle = `rgba(${rCol}, ${gCol}, ${bCol}, ${hair.alpha})`;
+                ctx.lineWidth = hair.thickness * (w / 185);
+                ctx.beginPath();
+                ctx.moveTo(hairStartX, hairStartY);
+                ctx.quadraticCurveTo(ctrlX, ctrlY, hairEndX, hairEndY);
+                ctx.stroke();
+            });
+
+            ctx.restore();
+        }
+
+        /**
+         * حساب نقطة على منحنى بيزيه التكعيبي
+         */
+        function evalCubicBezier(p0, p1, p2, p3, t) {
+            const u = 1 - t;
+            const tt = t * t;
+            const uu = u * u;
+            const uuu = uu * u;
+            const ttt = tt * t;
+
+            return {
+                x: uuu * p0.x + 3 * uu * t * p1.x + 3 * u * tt * p2.x + ttt * p3.x,
+                y: uuu * p0.y + 3 * uu * t * p1.y + 3 * u * tt * p2.y + ttt * p3.y
+            };
+        }
+
+        /**
+         * ============================================================================
+         * 5. نظام الدموع الفيزيائي المتطور (مسارات متدفقة + تجمع + قطرات متعددة)
+         * ============================================================================
+         * يفرق بوضوح بين:
+         * - الحالة 1 (المحاولة الأولى): دمعة بسيطة هادئة واحدة أو اثنتان.
+         * - الحالة 2 و 3 (المحاولة الثانية وتأكيد الإنهاء): انهيار حقيقي وغزير في الدموع
+         *   عبر مسارات متعددة غير متماثلة بين العينين، وتجمع الماء، وانفصال القطرات.
+         */
+
+        // مسار دموع مستمر ينساب على الخد وتتجمع عند طرفه قطرات منفصلة
+        class TearStream {
+            constructor(isLeft, metrics, pathIndex) {
+                this.isLeft = isLeft;
+                this.pathIndex = pathIndex; // 0: قرب المدمع، 1: منتصف الجفن، 2: الثلث الخارجي
+                const cx = isLeft ? metrics.leftEyeX : metrics.rightEyeX;
+                const cy = metrics.centerY;
+                const w = metrics.eyeWidth;
+                const h = metrics.eyeHeight;
+                const dir = isLeft ? 1 : -1;
+
+                // مواقع انطلاق مختلفة لكل مسار، ومختلفة بين العين اليمنى واليسرى لعدم التكرار الآلي
+                const leftOffsets  = [0.08, 0.28, 0.46];
+                const rightOffsets = [0.11, 0.34, 0.52];
+                const offset = isLeft ? leftOffsets[pathIndex] : rightOffsets[pathIndex];
+
+                this.originX = cx + dir * (w * (0.43 - offset * 0.62));
+                this.originY = cy + h * (0.15 + Math.sin(offset * Math.PI) * 0.33);
+
+                // منحنى المسار على الخد (يتجه للأسفل مع انحناء طبيعي لتضاريس الوجنة)
+                const curveBias = (isLeft ? -1 : 1) * (0.14 + pathIndex * 0.08) * w;
+                const waveBias  = (isLeft ? 1 : -1) * (pathIndex === 1 ? -0.06 : 0.05) * w;
+
+                this.maxLen = h * (1.55 + pathIndex * 0.28 + (isLeft ? 0.12 : 0.04));
+                this.currentLen = 0;
+                this.growSpeed = (1.15 + pathIndex * 0.22) * (w / 180);
+                this.curveBias = curveBias;
+                this.waveBias = waveBias;
+                this.baseWidth = (w / 180) * (2.1 + (pathIndex === 0 ? 0.65 : 0.25));
+                this.pulsePhase = Math.random() * Math.PI * 2;
+                this.tipDropAccum = 0; // تجمع القطرة في نهاية المسار قبل انفصالها
+                this.opacity = 0;
+                this.active = true;
+            }
+
+            getPointAt(ratio) {
+                const t = Math.max(0, Math.min(1, ratio));
+                const y = this.originY + this.currentLen * t;
+                const x = this.originX
+                    + Math.sin(t * Math.PI * 0.75) * this.curveBias * (this.currentLen / this.maxLen)
+                    + Math.sin(t * Math.PI * 2.1 + this.pulsePhase * 0.2) * this.waveBias * t;
+                return { x, y };
+            }
+
+            update(dt, metrics, intensity) {
+                if (intensity >= 1.8) {
+                    this.opacity = Math.min(1, this.opacity + 1.8 * dt);
+                    if (this.currentLen < this.maxLen) {
+                        this.currentLen = Math.min(this.maxLen, this.currentLen + this.growSpeed * 75 * dt);
+                    }
+                    this.pulsePhase += 3.2 * dt;
+
+                    // عندما يمتد المسار، تتجمع قطرة في طرفه ثم تنفصل وتسقط بفعل الجاذبية
+                    if (this.currentLen > this.maxLen * 0.45) {
+                        this.tipDropAccum += (0.65 + Math.random() * 0.55) * dt * (intensity > 2.2 ? 1.5 : 1.0);
+                        if (this.tipDropAccum >= 1) {
+                            this.tipDropAccum = 0;
+                            const tip = this.getPointAt(1);
+                            const drop = new RealisticTear(this.isLeft, metrics, intensity, tip.x, tip.y, true);
+                            AppState.tears.push(drop);
+                        }
+                    }
+                } else {
+                    // تلاشي تدريجي إذا هدأت الحالة
+                    this.opacity -= 0.6 * dt;
+                    if (this.opacity <= 0) {
+                        this.active = false;
+                    }
+                }
+            }
+
+            draw(ctx, darkBlend) {
+                if (!this.active || this.opacity <= 0.01 || this.currentLen < 4) return;
+
+                ctx.save();
+                const segments = 22;
+                const pts = [];
+                for (let i = 0; i <= segments; i++) {
+                    pts.push(this.getPointAt(i / segments));
+                }
+
+                // 1. ظل مائي ناعم للمسار يمنح عمقاً على البشرة
+                ctx.lineCap = 'round';
+                for (let i = 1; i < pts.length; i++) {
+                    const r = i / pts.length;
+                    const pulse = 1 + Math.sin(r * 9 - this.pulsePhase) * 0.18;
+                    const width = this.baseWidth * (1.15 - r * 0.45) * pulse;
+
+                    ctx.strokeStyle = `rgba(22, 24, 28, ${(darkBlend > 0.5 ? 0.32 : 0.14) * this.opacity})`;
+                    ctx.lineWidth = width * 1.35;
+                    ctx.beginPath();
+                    ctx.moveTo(pts[i - 1].x + width * 0.25, pts[i - 1].y + width * 0.2);
+                    ctx.lineTo(pts[i].x + width * 0.25, pts[i].y + width * 0.2);
+                    ctx.stroke();
+
+                    // 2. جسم الماء الشفاف المنساب
+                    ctx.strokeStyle = `rgba(218, 232, 244, ${(darkBlend > 0.5 ? 0.34 : 0.44) * this.opacity})`;
+                    ctx.lineWidth = width;
+                    ctx.beginPath();
+                    ctx.moveTo(pts[i - 1].x, pts[i - 1].y);
+                    ctx.lineTo(pts[i].x, pts[i].y);
+                    ctx.stroke();
+
+                    // 3. خط الانعكاس الضوئي الساطع داخل مجرى الدمع
+                    ctx.strokeStyle = `rgba(255, 255, 255, ${0.72 * this.opacity})`;
+                    ctx.lineWidth = Math.max(0.7, width * 0.34);
+                    ctx.beginPath();
+                    ctx.moveTo(pts[i - 1].x - width * 0.18, pts[i - 1].y);
+                    ctx.lineTo(pts[i].x - width * 0.18, pts[i].y);
+                    ctx.stroke();
+                }
+
+                // 4. رسم قطرة متجمعة تنتفخ عند نهاية المسار قبل أن تنفصل
+                if (this.tipDropAccum > 0.15) {
+                    const tip = pts[pts.length - 1];
+                    const bulgeR = this.baseWidth * (0.85 + this.tipDropAccum * 0.95);
+                    
+                    const tipGrad = ctx.createRadialGradient(
+                        tip.x - bulgeR * 0.3, tip.y - bulgeR * 0.3, bulgeR * 0.1,
+                        tip.x, tip.y, bulgeR * 1.15
+                    );
+                    tipGrad.addColorStop(0, `rgba(255, 255, 255, ${0.85 * this.opacity})`);
+                    tipGrad.addColorStop(0.6, `rgba(220, 234, 245, ${0.42 * this.opacity})`);
+                    tipGrad.addColorStop(1, `rgba(70, 80, 92, ${0.32 * this.opacity})`);
+
+                    ctx.fillStyle = tipGrad;
+                    ctx.beginPath();
+                    ctx.ellipse(tip.x, tip.y + bulgeR * 0.25, bulgeR * 0.9, bulgeR * 1.15, 0, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = `rgba(255, 255, 255, ${0.95 * this.opacity})`;
+                    ctx.beginPath();
+                    ctx.arc(tip.x - bulgeR * 0.28, tip.y - bulgeR * 0.1, bulgeR * 0.24, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.restore();
+            }
+        }
+
+        // قطرة دمع فردية تتجمع عند الجفن أو تنفصل من مسار دمع وتسقط بفعل الجاذبية
+        class RealisticTear {
+            constructor(isLeft, metrics, intensity, customX = null, customY = null, instantFall = false) {
+                this.isLeft = isLeft;
+                const cx = isLeft ? metrics.leftEyeX : metrics.rightEyeX;
+                const cy = metrics.centerY;
+                const w = metrics.eyeWidth;
+                const h = metrics.eyeHeight;
+                const dir = isLeft ? 1 : -1;
+
+                if (customX !== null && customY !== null) {
+                    this.x = customX;
+                    this.y = customY;
+                } else {
+                    const spawnOffset = (Math.random() * 0.48 + 0.04);
+                    this.x = cx + dir * (w * (0.42 - spawnOffset * 0.56));
+                    this.y = cy + h * (0.14 + Math.sin(spawnOffset * Math.PI) * 0.34);
+                }
+
+                this.phase = instantFall ? 'falling' : 'gathering';
+                this.gatherProgress = instantFall ? 1 : 0;
+                this.gatherSpeed = 0.009 + Math.random() * 0.008 + (intensity > 1.2 ? 0.007 : 0);
+
+                // تفاوت طبيعي في أحجام القطرات (صغيرة، متوسطة، وكبيرة عند الانهيار)
+                const sizeFactor = intensity > 1.5
+                    ? (2.6 + Math.random() * 3.4)
+                    : (3.0 + Math.random() * 2.0);
+                const baseRadius = (w / 180) * sizeFactor;
+                this.maxRadius = baseRadius;
+                this.radius = instantFall ? baseRadius : baseRadius * 0.25;
+
+                this.vy = instantFall ? (0.45 + Math.random() * 0.35) : 0;
+                this.vx = -dir * (0.04 + Math.random() * 0.10);
+                this.wobblePhase = Math.random() * Math.PI * 2;
+                this.opacity = 0.88;
+                this.trail = [{ x: this.x, y: this.y, r: this.radius * 0.38 }];
+                this.dead = false;
+            }
+
+            update(dt, maxHeight) {
+                if (this.phase === 'gathering') {
+                    this.gatherProgress += this.gatherSpeed * dt * 60;
+                    this.radius = this.maxRadius * (0.25 + 0.75 * Math.min(this.gatherProgress, 1));
+                    
+                    if (this.gatherProgress >= 1) {
+                        this.phase = 'falling';
+                        this.vy = 0.32 + Math.random() * 0.25;
+                    }
+                } else {
+                    this.vy = Math.min(this.vy + 0.025 * dt * 60, 2.75);
+                    this.wobblePhase += 0.09 * dt * 60;
+                    
+                    this.x += (this.vx + Math.sin(this.wobblePhase) * 0.16) * dt * 60;
+                    this.y += this.vy * dt * 60;
+
+                    if (this.trail.length === 0 || Math.hypot(this.x - this.trail[this.trail.length - 1].x, this.y - this.trail[this.trail.length - 1].y) > 2.5) {
+                        this.trail.push({ x: this.x, y: this.y, r: this.radius * 0.42 });
+                        if (this.trail.length > 44) this.trail.shift();
+                    }
+
+                    if (this.y > maxHeight * 0.65) {
+                        this.opacity -= 0.0085 * dt * 60;
+                        this.radius *= 0.996;
+                    }
+
+                    if (this.opacity <= 0.02 || this.y > maxHeight * 0.86) {
+                        this.dead = true;
+                    }
+                }
+            }
+
+            draw(ctx, darkBlend) {
+                if (this.dead) return;
+                ctx.save();
+
+                // 1. أثر البلل الرقيق خلف القطرة
+                if (this.trail.length > 2) {
+                    for (let i = 1; i < this.trail.length; i++) {
+                        const p1 = this.trail[i - 1];
+                        const p2 = this.trail[i];
+                        const ratio = i / this.trail.length;
+                        ctx.strokeStyle = `rgba(235, 244, 252, ${0.36 * ratio * this.opacity})`;
+                        ctx.lineWidth = p2.r * 1.15;
+                        ctx.lineCap = 'round';
+                        ctx.beginPath();
+                        ctx.moveTo(p1.x, p1.y);
+                        ctx.lineTo(p2.x, p2.y);
+                        ctx.stroke();
+                    }
+                }
+
+                // 2. جسم قطرة الماء الواقعية
+                const stretch = this.phase === 'falling' ? 1.32 : 1.04;
+                const rx = this.radius;
+                const ry = this.radius * stretch;
+
+                // ظل ناعم تحت القطرة
+                ctx.fillStyle = `rgba(18, 20, 24, ${(darkBlend > 0.5 ? 0.34 : 0.18) * this.opacity})`;
+                ctx.beginPath();
+                ctx.ellipse(this.x + rx * 0.18, this.y + ry * 0.25, rx * 1.05, ry * 1.05, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // تدرج انكسار الضوء داخل القطرة
+                const dropGrad = ctx.createRadialGradient(
+                    this.x - rx * 0.3, this.y - ry * 0.3, rx * 0.1,
+                    this.x, this.y, ry * 1.15
+                );
+                dropGrad.addColorStop(0, `rgba(255, 255, 255, ${0.82 * this.opacity})`);
+                dropGrad.addColorStop(0.55, `rgba(220, 232, 244, ${0.36 * this.opacity})`);
+                dropGrad.addColorStop(0.88, `rgba(85, 96, 108, ${0.30 * this.opacity})`);
+                dropGrad.addColorStop(1, `rgba(40, 46, 54, ${0.42 * this.opacity})`);
+
+                ctx.fillStyle = dropGrad;
+                ctx.beginPath();
+                ctx.moveTo(this.x, this.y - ry * 1.15);
+                ctx.bezierCurveTo(
+                    this.x + rx * 1.05, this.y - ry * 0.25,
+                    this.x + rx * 1.02, this.y + ry * 0.85,
+                    this.x, this.y + ry
+                );
+                ctx.bezierCurveTo(
+                    this.x - rx * 1.02, this.y + ry * 0.85,
+                    this.x - rx * 1.05, this.y - ry * 0.25,
+                    this.x, this.y - ry * 1.15
+                );
+                ctx.fill();
+
+                // 3. انعكاس ضوئي رئيسي حاد
+                ctx.fillStyle = `rgba(255, 255, 255, ${0.96 * this.opacity})`;
+                ctx.beginPath();
+                ctx.ellipse(this.x - rx * 0.32, this.y - ry * 0.28, rx * 0.28, ry * 0.18, -0.4, 0, Math.PI * 2);
+                ctx.fill();
+
+                // 4. انعكاس سفلي ناعم (Caustic Bounce)
+                ctx.fillStyle = `rgba(255, 255, 255, ${0.58 * this.opacity})`;
+                ctx.beginPath();
+                ctx.arc(this.x + rx * 0.22, this.y + ry * 0.55, rx * 0.17, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.restore();
+            }
+        }
+
+        /**
+         * إطلاق انهيار الدموع الكثيف في المحاولة الثانية أو عند تأكيد الإنهاء
+         */
+        function triggerHeavyCryCascade(metrics, isFinalBurst = false) {
+            // إنشاء مسارات دموع متعددة غير متماثلة لكل عين (3 مسارات لليسار و 3 لليمين)
+            if (AppState.tearStreams.length === 0) {
+                for (let i = 0; i < 3; i++) {
+                    AppState.tearStreams.push(new TearStream(true, metrics, i));
+                    AppState.tearStreams.push(new TearStream(false, metrics, i));
+                }
+            }
+
+            // إطلاق دفعة أولية فورية من القطرات بأحجام مختلفة من العينين
+            const burstCount = isFinalBurst ? 6 : 4;
+            for (let i = 0; i < burstCount; i++) {
+                const isLeft = i % 2 === 0;
+                AppState.tears.push(new RealisticTear(isLeft, metrics, isFinalBurst ? 2.5 : 2.1));
+            }
+        }
+
+        /**
+         * ============================================================================
+         * تحديث المحاكاة في كل إطار (الوضع، الإجهاد، الرمش، الدموع)
+         * ============================================================================
+         */
+        let lastFrameTime = performance.now();
+
+        function updateSimulation(now) {
+            const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
+            lastFrameTime = now;
+
+            // 1. انتقال بصري سلس بين الوضع النهاري (0) والليلي (1)
+            const targetBlend = AppState.theme === 'dark' ? 1 : 0;
+            AppState.themeBlend += (targetBlend - AppState.themeBlend) * (4.5 * dt);
+
+            // 2. انتقال سلس لمستوى المشاعر
+            const lerpRate = 2.1 * dt;
+            AppState.emotionalLevel += (AppState.targetEmotionalLevel - AppState.emotionalLevel) * lerpRate;
+
+            // 3. حساب إجهاد العينين التدريجي أثناء المذاكرة
+            // يبدأ الإجهاد بالظهور بلطف شديد بعد مرور أول 15 دقيقة (900 ثانية) ويصل لذروته الهادئة عند 55 دقيقة
+            if (AppState.isRunning) {
+                const fatigueStartSec = 900; // 15 دقيقة
+                const fatigueFullSec = 3300; // 55 دقيقة
+                const rawFatigue = (AppState.elapsedSeconds - fatigueStartSec) / (fatigueFullSec - fatigueStartSec);
+                const targetFatigue = Math.max(0, Math.min(1, rawFatigue));
+                AppState.eyeFatigue += (targetFatigue - AppState.eyeFatigue) * (0.5 * dt);
+            }
+
+            // 4. تحديث مستوى البلل وتجمع الماء على حافة الجفن السفلي
+            const targetWetness = AppState.targetEmotionalLevel === 0
+                ? 0
+                : (AppState.targetEmotionalLevel === 1 ? 0.65 : 1.0);
+            const targetPool = AppState.targetEmotionalLevel >= 2 ? 1.0 : (AppState.targetEmotionalLevel === 1 ? 0.25 : 0);
+
+            AppState.wetnessLeft += (targetWetness - AppState.wetnessLeft) * (1.4 * dt);
+            AppState.wetnessRight += (targetWetness - AppState.wetnessRight) * (1.4 * dt);
+            AppState.lowerPoolLeft += (targetPool - AppState.lowerPoolLeft) * (1.2 * dt);
+            AppState.lowerPoolRight += (targetPool - AppState.lowerPoolRight) * (1.2 * dt);
+
+            // 5. نظام الرمش الطبيعي الهادئ (يصبح أبطأ وأهدأ قليلاً عند إجهاد العينين)
+            if (!AppState.isBlinking && now >= AppState.nextBlinkTime) {
+                AppState.isBlinking = true;
+                AppState.blinkDir = 1;
+            }
+
+            if (AppState.isBlinking) {
+                const blinkSpeed = 9.5 - AppState.eyeFatigue * 2.4; // رمش أهدأ مع الإجهاد
+                AppState.blinkProgress += AppState.blinkDir * blinkSpeed * dt;
+                if (AppState.blinkProgress >= 1) {
+                    AppState.blinkProgress = 1;
+                    AppState.blinkDir = -1;
+                } else if (AppState.blinkProgress <= 0) {
+                    AppState.blinkProgress = 0;
+                    AppState.isBlinking = false;
+                    AppState.nextBlinkTime = now + 3500 + Math.random() * 4200;
+                }
+            }
+
+            // 6. حركة نظرة ثابتة مع تذبذب ميكروي هادئ
+            if (now >= AppState.nextGazeShiftTime) {
+                const rangeScale = 1 - AppState.eyeFatigue * 0.35; // تقل حدة الحركة مع التعب
+                AppState.targetGazeX = (Math.random() - 0.5) * 0.22 * rangeScale;
+                AppState.targetGazeY = (Math.random() - 0.5) * 0.16 * rangeScale;
+                AppState.nextGazeShiftTime = now + 4500 + Math.random() * 4000;
+            }
+            AppState.gazeX += (AppState.targetGazeX - AppState.gazeX) * (1.5 * dt);
+            AppState.gazeY += (AppState.targetGazeY - AppState.gazeY) * (1.5 * dt);
+
+            // 7. توليد وتحديث الدموع والمسارات بناءً على حالة البكاء
+            const metrics = getEyeMetrics();
+
+            if (AppState.targetEmotionalLevel === 1) {
+                // الحالة الأولى: دمعة بسيطة متقطعة
+                if (now - AppState.lastTearSpawnTime > 5200 && AppState.tears.length < 3) {
+                    const chooseLeft = Math.random() > 0.5;
+                    AppState.tears.push(new RealisticTear(chooseLeft, metrics, 1));
+                    AppState.lastTearSpawnTime = now;
+                }
+            } else if (AppState.targetEmotionalLevel >= 2) {
+                // الحالة الثانية (انهيار الدموع الغزير) أو الثالثة (الاندفاع الأخير قبل الإنهاء)
+                const isFinal = AppState.targetEmotionalLevel > 2.2;
+                const spawnInterval = isFinal ? 380 : 680;
+                const maxDrops = isFinal ? 26 : 18;
+
+                if (now - AppState.lastTearSpawnTime > spawnInterval && AppState.tears.length < maxDrops) {
+                    AppState.tears.push(new RealisticTear(true, metrics, AppState.targetEmotionalLevel));
+                    AppState.tears.push(new RealisticTear(false, metrics, AppState.targetEmotionalLevel));
+                    AppState.lastTearSpawnTime = now;
+                }
+            }
+
+            // تحديث مسارات الدموع المستمرة
+            for (let i = AppState.tearStreams.length - 1; i >= 0; i--) {
+                AppState.tearStreams[i].update(dt, metrics, AppState.targetEmotionalLevel);
+                if (!AppState.tearStreams[i].active) {
+                    AppState.tearStreams.splice(i, 1);
+                }
+            }
+
+            // تحديث حركة جميع القطرات المنفصلة
+            for (let i = AppState.tears.length - 1; i >= 0; i--) {
+                AppState.tears[i].update(dt, canvasHeight);
+                if (AppState.tears[i].dead) {
+                    AppState.tears.splice(i, 1);
+                }
+            }
+        }
+
+        /**
+         * حلقة الرسم الرئيسية
+         */
+        function renderLoop(now) {
+            updateSimulation(now);
+
+            const ctx = UI.ctx;
+            ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+
+            const metrics = getEyeMetrics();
+            const darkBlend = AppState.themeBlend;
+
+            // ظل خفيف لجسر الأنف يربط العينين تشريحياً
+            const bridgeRGB = darkBlend > 0.5 ? '8, 9, 11' : '35, 33, 30';
+            const bridgeGrad = ctx.createRadialGradient(
+                metrics.centerX, metrics.centerY + metrics.eyeHeight * 0.35, 2,
+                metrics.centerX, metrics.centerY + metrics.eyeHeight * 0.35, metrics.eyeWidth * 0.45
+            );
+            bridgeGrad.addColorStop(0, `rgba(${bridgeRGB}, ${0.11 + darkBlend * 0.08})`);
+            bridgeGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = bridgeGrad;
+            ctx.beginPath();
+            ctx.ellipse(metrics.centerX, metrics.centerY + metrics.eyeHeight * 0.4, metrics.eyeWidth * 0.35, metrics.eyeHeight * 1.15, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // رسم العين اليسرى واليمنى
+            drawSingleEye(ctx, metrics, true, AppState);
+            drawSingleEye(ctx, metrics, false, AppState);
+
+            // رسم مسارات الدموع المتدفقة ثم القطرات المتجمعة والمنفصلة فوقها
+            AppState.tearStreams.forEach(stream => stream.draw(ctx, darkBlend));
+            AppState.tears.forEach(tear => tear.draw(ctx, darkBlend));
+
+            requestAnimationFrame(renderLoop);
+        }
+
+        /**
+         * ============================================================================
+         * نظام المؤقت الدقيق
+         * ============================================================================
+         */
+        function formatTime(totalSeconds) {
+            const hrs = Math.floor(totalSeconds / 3600);
+            const mins = Math.floor((totalSeconds % 3600) / 60);
+            const secs = totalSeconds % 60;
+            return [
+                String(hrs).padStart(2, '0'),
+                String(mins).padStart(2, '0'),
+                String(secs).padStart(2, '0')
+            ].join(':');
+        }
+
+        function updateTimerTick() {
+            if (!AppState.isRunning) return;
+
+            const nowMs = Date.now();
+            AppState.elapsedSeconds = Math.floor((nowMs - AppState.startTimeMs) / 1000);
+            UI.timerDisplay.textContent = formatTime(AppState.elapsedSeconds);
+
+            // إكمال ساعة كاملة (3600 ثانية)
+            if (AppState.elapsedSeconds >= ONE_HOUR_SECONDS) {
+                UI.goalBadge.classList.remove('hidden');
+                if (AppState.targetEmotionalLevel > 0) {
+                    AppState.targetEmotionalLevel = 0;
+                    hideEmotionalMessage();
+                }
+            }
+
+            // تحديث العد التنازلي أثناء فترة الانتظار الـ 5 دقائق بعد المحاولة الأولى
+            if (AppState.exitAttempts === 1 && AppState.elapsedSeconds < ONE_HOUR_SECONDS) {
+                const passedSinceAttempt = AppState.elapsedSeconds - AppState.firstAttemptTimestampSec;
+                const remainingWait = Math.max(0, FIVE_MINUTES_SECONDS - passedSinceAttempt);
+                if (remainingWait > 0) {
+                    const m = Math.floor(remainingWait / 60);
+                    const s = remainingWait % 60;
+                    UI.subHintText.textContent = `متبقي ${m}:${String(s).padStart(2, '0')} قبل السماح بالمحاولة مجدداً`;
+                    UI.subHintText.classList.remove('hidden');
+                } else {
+                    UI.subHintText.classList.add('hidden');
+                }
+            }
+        }
+
+        /**
+         * إظهار وإخفاء الرسائل العاطفية القصيرة
+         */
+        function showEmotionalMessage(mainText, subText = '') {
+            UI.emotionalText.textContent = mainText;
+            UI.emotionalText.classList.remove('hidden', 'emotional-message');
+            void UI.emotionalText.offsetWidth;
+            UI.emotionalText.classList.add('emotional-message');
+
+            if (subText) {
+                UI.subHintText.textContent = subText;
+                UI.subHintText.classList.remove('hidden');
+            } else {
+                UI.subHintText.classList.add('hidden');
+            }
+        }
+
+        function hideEmotionalMessage() {
+            UI.emotionalText.classList.add('hidden');
+            UI.subHintText.classList.add('hidden');
+        }
+
+        /**
+         * ============================================================================
+         * إدارة بدء الجلسة وسيناريو الخروج ونافذة التأكيد الجديدة
+         * ============================================================================
+         */
+        function startStudySession() {
+            AppState.isRunning = true;
+            AppState.startTimeMs = Date.now();
+            AppState.sessionStartDateObj = new Date();
+            AppState.elapsedSeconds = 0;
+            AppState.sessionRecorded = false;
+            AppState.exitAttempts = 0;
+            AppState.firstAttemptTimestampSec = null;
+            AppState.emotionalLevel = 0;
+            AppState.targetEmotionalLevel = 0;
+            AppState.eyeFatigue = 0;
+            AppState.wetnessLeft = 0;
+            AppState.wetnessRight = 0;
+            AppState.lowerPoolLeft = 0;
+            AppState.lowerPoolRight = 0;
+            AppState.tears = [];
+            AppState.tearStreams = [];
+            AppState.nextBlinkTime = performance.now() + 2500;
+            AppState.nextGazeShiftTime = performance.now() + 4000;
+
+            UI.timerDisplay.textContent = '00:00:00';
+            UI.goalBadge.classList.add('hidden');
+            hideEmotionalMessage();
+
+            UI.startScreen.classList.replace('visible-screen', 'hidden-screen');
+            UI.studyScreen.classList.replace('hidden-screen', 'visible-screen');
+            UI.summaryOverlay.classList.replace('visible-screen', 'hidden-screen');
+            UI.confirmExitModal.classList.replace('visible-screen', 'hidden-screen');
+
+            resizeCanvas();
+
+            if (AppState.timerInterval) clearInterval(AppState.timerInterval);
+            AppState.timerInterval = setInterval(updateTimerTick, 250);
+        }
+
+        function handleExitAttempt() {
+            if (!AppState.isRunning) return;
+
+            const elapsed = AppState.elapsedSeconds;
+
+            // إكمال ساعة كاملة (60 دقيقة فأكثر) -> إنهاء مباشر وتسجيل الجلسة كمكتملة
+            if (elapsed >= ONE_HOUR_SECONDS) {
+                finishSession(true);
+                return;
+            }
+
+            // المحاولة الأولى للخروج قبل مرور ساعة: رسالة «عالأقل كمل الصفحة دي» + دمعة بسيطة
+            if (AppState.exitAttempts === 0) {
+                AppState.exitAttempts = 1;
+                AppState.firstAttemptTimestampSec = elapsed;
+                AppState.targetEmotionalLevel = 1;
+                AppState.lastTearSpawnTime = 0;
+
+                const metrics = getEyeMetrics();
+                AppState.tears.push(new RealisticTear(true, metrics, 1));
+
+                showEmotionalMessage('«عالأقل كمل الصفحة دي»');
+                updateTimerTick();
+                return;
+            }
+
+            // المحاولة الثانية للخروج: التحقق من مرور فترة الـ 5 دقائق
+            if (AppState.exitAttempts === 1) {
+                const elapsedSinceFirstAttempt = elapsed - AppState.firstAttemptTimestampSec;
+
+                if (elapsedSinceFirstAttempt < FIVE_MINUTES_SECONDS) {
+                    const remaining = FIVE_MINUTES_SECONDS - elapsedSinceFirstAttempt;
+                    const m = Math.floor(remaining / 60);
+                    const s = remaining % 60;
+                    showEmotionalMessage(
+                        '«عالأقل كمل الصفحة دي»',
+                        `تبقّى ${m}:${String(s).padStart(2, '0')} لإتمام الدقائق الخمس`
+                    );
+                    if (AppState.tears.length < 4) {
+                        AppState.tears.push(new RealisticTear(false, getEyeMetrics(), 1.2));
+                    }
+                    return;
+                }
+
+                // مرّت الخمس دقائق: تفعيل حالة البكاء الشديد ورسالة «ودّع أحلامك» دون إنهاء الجلسة تلقائياً
+                AppState.exitAttempts = 2;
+                AppState.targetEmotionalLevel = 2;
+                AppState.lastTearSpawnTime = 0;
+
+                const metrics = getEyeMetrics();
+                triggerHeavyCryCascade(metrics, false);
+                showEmotionalMessage('«ودّع أحلامك»');
+                return;
+            }
+
+            // المحاولة بعد ظهور حالة الدموع ورسالة «ودّع أحلامك»: إظهار نافذة تأكيد الإنهاء
+            if (AppState.exitAttempts >= 2) {
+                // تعزيز انهيار الدموع في الخلفية وإظهار نافذة التأكيد
+                triggerHeavyCryCascade(getEyeMetrics(), false);
+                UI.confirmExitModal.classList.replace('hidden-screen', 'visible-screen');
+            }
+        }
+
+        // اختيار "العودة للمذاكرة" من نافذة التأكيد
+        function handleResumeStudyFromModal() {
+            UI.confirmExitModal.classList.replace('visible-screen', 'hidden-screen');
+            // تستمر الجلسة والمؤقت بشكل طبيعي دون حذف أو إعادة ضبط أي شيء
+        }
+
+        // اختيار "تأكيد الإنهاء" من نافذة التأكيد
+        function handleConfirmEndSession() {
+            UI.confirmExitModal.classList.replace('visible-screen', 'hidden-screen');
+            
+            // إيقاف المؤقت بدقة وتسجيل الجلسة مرة واحدة
+            AppState.isRunning = false;
+            if (AppState.timerInterval) clearInterval(AppState.timerInterval);
+
+            // استجابة دموع أخيرة أكثر وضوحاً وانهماراً قبل إنهاء الجلسة
+            AppState.targetEmotionalLevel = 2.6;
+            triggerHeavyCryCascade(getEyeMetrics(), true);
+
+            saveSessionRecord(AppState.elapsedSeconds, false);
+
+            setTimeout(() => {
+                finishSession(false);
+            }, 1800);
+        }
+
+        function finishSession(completedFullHour) {
+            AppState.isRunning = false;
+            if (AppState.timerInterval) clearInterval(AppState.timerInterval);
+
+            const finalTimeStr = formatTime(AppState.elapsedSeconds);
+            if (completedFullHour) {
+                saveSessionRecord(AppState.elapsedSeconds, true);
+                UI.summaryTitle.textContent = 'أتممت ساعة كاملة من التركيز';
+            } else {
+                saveSessionRecord(AppState.elapsedSeconds, false);
+                UI.summaryTitle.textContent = '«ودّع أحلامك»';
+            }
+
+            UI.summaryDuration.textContent = `مدة الجلسة: ${finalTimeStr}`;
+            UI.summaryOverlay.classList.replace('hidden-screen', 'visible-screen');
+        }
+
+        function returnToStartScreen() {
+            AppState.tears = [];
+            AppState.tearStreams = [];
+            AppState.targetEmotionalLevel = 0;
+            AppState.emotionalLevel = 0;
+            AppState.eyeFatigue = 0;
+            hideEmotionalMessage();
+
+            UI.summaryOverlay.classList.replace('visible-screen', 'hidden-screen');
+            UI.studyScreen.classList.replace('visible-screen', 'hidden-screen');
+            UI.startScreen.classList.replace('hidden-screen', 'visible-screen');
+            renderLastSessionNote();
+        }
+
+        /**
+         * ============================================================================
+         * 6. سجل جلسات المذاكرة (حفظ دائم في localStorage ومنع التكرار)
+         * ============================================================================
+         */
+        function getSavedSessions() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEYS.SESSIONS);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveSessionRecord(durationSec, completed) {
+            if (AppState.sessionRecorded) return;
+            AppState.sessionRecorded = true;
+
+            const startObj = AppState.sessionStartDateObj || new Date(Date.now() - durationSec * 1000);
+            const dateStr = startObj.toLocaleDateString('ar-EG', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
+            });
+            const startTimeStr = startObj.toLocaleTimeString('ar-EG', {
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
+            const sessions = getSavedSessions();
+            sessions.unshift({
+                id: Date.now(),
+                date: dateStr,
+                startTime: startTimeStr,
+                durationSec: durationSec,
+                completed: completed
+            });
+
+            // الاحتفاظ بآخر 100 جلسة للحفاظ على الأداء
+            if (sessions.length > 100) sessions.length = 100;
+
+            try {
+                localStorage.setItem(STORAGE_KEYS.SESSIONS, JSON.stringify(sessions));
+            } catch (e) { /* تجاهل في حال امتلاء التخزين */ }
+
+            updateHistoryBadge();
+        }
+
+        function updateHistoryBadge() {
+            const sessions = getSavedSessions();
+            if (sessions.length > 0) {
+                UI.historyCountBadge.textContent = sessions.length;
+                UI.historyCountBadge.classList.remove('hidden');
+            } else {
+                UI.historyCountBadge.classList.add('hidden');
+            }
+        }
+
+        function renderLastSessionNote() {
+            const sessions = getSavedSessions();
+            updateHistoryBadge();
+            if (sessions.length === 0) {
+                UI.lastSessionNote.style.opacity = '0';
+                return;
+            }
+            const last = sessions[0];
+            const statusLabel = last.completed ? 'مكتملة' : 'منتهية مبكراً';
+            UI.lastSessionNote.textContent = `آخر جلسة: ${formatTime(last.durationSec)} (${statusLabel})`;
+            UI.lastSessionNote.style.opacity = '1';
+        }
+
+        function openHistoryModal() {
+            const sessions = getSavedSessions();
+            UI.totalStudySummary.textContent = `إجمالي الجلسات: ${sessions.length}`;
+
+            if (sessions.length === 0) {
+                UI.historyList.innerHTML = `
+                    <div class="py-12 text-center text-sm font-light" style="color: var(--text-muted)">
+                        لا توجد جلسات مسجلة بعد. ابدأ جلستك الأولى الآن.
+                    </div>
+                `;
+            } else {
+                UI.historyList.innerHTML = sessions.map(s => {
+                    const statusText = s.completed ? 'مكتملة' : 'منتهية مبكراً';
+                    const statusStyle = s.completed
+                        ? 'background: rgba(52, 120, 82, 0.14); color: #3d8b60;'
+                        : 'background: rgba(165, 85, 85, 0.14); color: #b56565;';
+                    return `
+                        <div class="rounded-2xl p-3.5 border flex items-center justify-between gap-3" style="background: var(--card-bg); border-color: var(--pill-border);">
+                            <div class="text-right">
+                                <div class="text-xs font-medium" style="color: var(--text-primary)">${s.date}</div>
+                                <div class="text-[11px] mt-0.5" style="color: var(--text-secondary)">وقت البدء: ${s.startTime}</div>
+                            </div>
+                            <div class="flex flex-col items-end gap-1">
+                                <span class="text-sm font-medium tracking-wider" dir="ltr" style="color: var(--text-primary)">${formatTime(s.durationSec)}</span>
+                                <span class="text-[10px] px-2 py-0.5 rounded-full font-medium" style="${statusStyle}">${statusText}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            UI.historyModal.classList.replace('hidden-screen', 'visible-screen');
+        }
+
+        function closeHistoryModal() {
+            UI.historyModal.classList.replace('visible-screen', 'hidden-screen');
+        }
+
+        function clearHistoryRecords() {
+            try {
+                localStorage.removeItem(STORAGE_KEYS.SESSIONS);
+            } catch (e) {}
+            renderLastSessionNote();
+            openHistoryModal();
+        }
+
+        // ربط الأحداث
+        UI.startBtn.addEventListener('click', startStudySession);
+        UI.exitBtn.addEventListener('click', handleExitAttempt);
+        UI.resumeStudyBtn.addEventListener('click', handleResumeStudyFromModal);
+        UI.confirmEndBtn.addEventListener('click', handleConfirmEndSession);
+        UI.returnHomeBtn.addEventListener('click', returnToStartScreen);
+        UI.summaryHistoryBtn.addEventListener('click', openHistoryModal);
+        UI.historyOpenBtn.addEventListener('click', openHistoryModal);
+        UI.historyCloseBtn.addEventListener('click', closeHistoryModal);
+        UI.clearHistoryBtn.addEventListener('click', clearHistoryRecords);
+
+        UI.themeButtons.forEach(btn => {
+            btn.addEventListener('click', toggleTheme);
+        });
+
+        // إغلاق نافذة السجل عند الضغط على الخلفية المعتمة
+        UI.historyModal.addEventListener('click', (e) => {
+            if (e.target === UI.historyModal) closeHistoryModal();
+        });
+
+        window.addEventListener('resize', resizeCanvas);
+
+        // تهيئة التطبيق عند التحميل
+        window.addEventListener('load', () => {
+            loadSavedPreferences();
+            initProceduralArtDetails();
+            renderLastSessionNote();
+            resizeCanvas();
+            requestAnimationFrame(renderLoop);
+        });
+    </script>
+</body>
+</html>
