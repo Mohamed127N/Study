@@ -1,0 +1,2128 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>مُراقِب — رفيق المذاكرة البصري</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* ==================== متغيرات الوضع النهاري والليلي ==================== */
+        :root {
+            --bg-primary: #f6f5f2;
+            --bg-radial-center: rgba(255, 255, 255, 0.88);
+            --bg-radial-edge: rgba(234, 230, 224, 0.6);
+            --paper-line: rgba(0, 0, 0, 0.012);
+            --text-primary: #1c1b1a;
+            --text-secondary: #5e5b55;
+            --text-muted: #8a867e;
+            --surface-glass: rgba(255, 255, 255, 0.75);
+            --surface-glass-hover: rgba(255, 255, 255, 0.96);
+            --border-subtle: rgba(28, 27, 26, 0.13);
+            --border-strong: rgba(28, 27, 26, 0.32);
+            --btn-primary-bg: #1f1e1c;
+            --btn-primary-text: #f7f6f3;
+            --btn-primary-hover: #33312e;
+            --modal-bg: rgba(248, 247, 244, 0.96);
+            --shadow-soft: 0 10px 28px -6px rgba(28, 27, 26, 0.16);
+        }
+
+        body.dark-theme {
+            --bg-primary: #141517;
+            --bg-radial-center: rgba(34, 36, 40, 0.85);
+            --bg-radial-edge: rgba(16, 17, 19, 0.95);
+            --paper-line: rgba(255, 255, 255, 0.014);
+            --text-primary: #e6e4df;
+            --text-secondary: #a8a49c;
+            --text-muted: #78756e;
+            --surface-glass: rgba(32, 34, 38, 0.76);
+            --surface-glass-hover: rgba(44, 47, 52, 0.95);
+            --border-subtle: rgba(235, 232, 226, 0.12);
+            --border-strong: rgba(235, 232, 226, 0.28);
+            --btn-primary-bg: #e2dfd9;
+            --btn-primary-text: #161719;
+            --btn-primary-hover: #ffffff;
+            --modal-bg: rgba(24, 25, 28, 0.96);
+            --shadow-soft: 0 14px 34px -6px rgba(0, 0, 0, 0.55);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        textarea, input {
+            user-select: text;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: var(--bg-primary);
+            font-family: 'Tajawal', sans-serif;
+            color: var(--text-primary);
+            transition: background-color 0.65s cubic-bezier(0.22, 1, 0.36, 1), color 0.65s ease;
+        }
+
+        /* ملمس ورق الرسم الفني المتكيف مع الوضعين النهاري والليلي */
+        .paper-texture {
+            background-color: var(--bg-primary);
+            background-image: 
+                radial-gradient(circle at 50% 44%, var(--bg-radial-center) 0%, var(--bg-radial-edge) 100%),
+                repeating-linear-gradient(0deg, transparent, transparent 2px, var(--paper-line) 2px, var(--paper-line) 4px),
+                repeating-linear-gradient(90deg, transparent, transparent 2px, var(--paper-line) 2px, var(--paper-line) 4px);
+            transition: background-color 0.65s ease;
+        }
+
+        .font-literary {
+            font-family: 'Amiri', serif;
+        }
+
+        /* تأثيرات الانتقال السلسة للشاشات */
+        .screen-transition {
+            transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .hidden-screen {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.98);
+        }
+
+        .visible-screen {
+            opacity: 1;
+            pointer-events: auto;
+            transform: scale(1);
+        }
+
+        /* تنسيق زر البدء الفني */
+        .pencil-btn {
+            background: var(--btn-primary-bg);
+            color: var(--btn-primary-text);
+            border: 1px solid var(--btn-primary-bg);
+            box-shadow: var(--shadow-soft);
+            transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .pencil-btn:hover {
+            background: var(--btn-primary-hover);
+            transform: translateY(-2px);
+        }
+
+        .pencil-btn:active {
+            transform: translateY(0px) scale(0.98);
+        }
+
+        /* تنسيق الأزرار الهادئة المتوافقة مع الثيم */
+        .subtle-glass-btn {
+            background: var(--surface-glass);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            transition: all 0.35s ease;
+        }
+
+        .subtle-glass-btn:hover {
+            background: var(--surface-glass-hover);
+            border-color: var(--border-strong);
+            color: var(--text-primary);
+        }
+
+        /* صندوق المؤقت الأنيق */
+        .timer-pill {
+            background: var(--surface-glass);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid var(--border-subtle);
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+            font-variant-numeric: tabular-nums;
+            transition: background-color 0.6s ease, border-color 0.6s ease, color 0.6s ease;
+        }
+
+        /* نوافذ التأكيد والسجل ورسالة النفس */
+        .modal-card {
+            background: var(--modal-bg);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--border-subtle);
+            box-shadow: var(--shadow-soft);
+            transition: background-color 0.5s ease, border-color 0.5s ease;
+        }
+
+        /* حركة ظهور الرسائل العاطفية والتحفيزية */
+        @keyframes whisperFade {
+            0% { opacity: 0; transform: translateY(8px) scale(0.97); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .emotional-message {
+            animation: whisperFade 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* شريط التمرير الناعم للسجل */
+        .custom-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: var(--border-strong);
+            border-radius: 9999px;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body class="paper-texture relative">
+
+    <!-- ==================== شريط الأدوات العلوي الثابت (الوضع الليلي + رسالة النفس + سجل الجلسات) ==================== -->
+    <div class="fixed top-5 left-5 sm:top-7 sm:left-8 z-40 flex items-center gap-2 pointer-events-auto">
+        <!-- زر تبديل الوضع الليلي / النهاري -->
+        <button id="theme-toggle-btn" title="تبديل الوضع الليلي والنهاري" class="subtle-glass-btn w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center cursor-pointer" aria-label="تبديل الوضع الليلي والنهاري">
+            <!-- أيقونة القمر (للتحويل إلى الوضع الليلي) -->
+            <svg id="icon-moon" class="w-4 h-4 sm:w-[18px] sm:h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+            <!-- أيقونة الشمس (للتحويل إلى الوضع النهاري) -->
+            <svg id="icon-sun" class="w-4 h-4 sm:w-[18px] sm:h-[18px] hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="5"></circle>
+                <line x1="12" y1="1" x2="12" y2="3"></line>
+                <line x1="12" y1="21" x2="12" y2="23"></line>
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                <line x1="1" y1="12" x2="3" y2="12"></line>
+                <line x1="21" y1="12" x2="23" y2="12"></line>
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+        </button>
+
+        <!-- زر كتابة رسالة لنفسك (يظهر في شاشة البداية قبل بدء الجلسة) -->
+        <button id="open-self-note-btn" title="اكتب رسالة لنفسك قبل البدء" class="subtle-glass-btn px-3.5 h-9 sm:h-10 rounded-full flex items-center gap-1.5 text-xs font-medium cursor-pointer">
+            <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20h9"></path>
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+            </svg>
+            <span>رسالة لنفسي</span>
+            <span id="self-note-indicator" class="w-1.5 h-1.5 rounded-full bg-emerald-500 hidden"></span>
+        </button>
+
+        <!-- زر عرض سجل جلسات المذاكرة -->
+        <button id="open-history-btn" title="سجل جلسات المذاكرة" class="subtle-glass-btn px-3.5 h-9 sm:h-10 rounded-full flex items-center gap-1.5 text-xs font-medium cursor-pointer">
+            <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 8v4l3 3"></path>
+                <circle cx="12" cy="12" r="9"></circle>
+            </svg>
+            <span>السجل</span>
+        </button>
+    </div>
+
+    <!-- ==================== 1. شاشة البداية الهادئة ==================== -->
+    <main id="start-screen" class="screen-transition visible-screen fixed inset-0 z-20 flex flex-col items-center justify-center px-6 text-center">
+        <!-- رسم مصغر توضيحي بخط قلم رصاص خفيف جداً -->
+        <div class="mb-8 opacity-75">
+            <svg width="88" height="36" viewBox="0 0 88 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M4 18C14 8 28 8 38 18C28 26 14 26 4 18Z" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                <circle cx="21" cy="18" r="5.5" stroke="currentColor" stroke-width="1.2"/>
+                <circle cx="21" cy="18" r="2" fill="currentColor"/>
+                <circle cx="22.8" cy="16.2" r="1" fill="var(--bg-primary)"/>
+                
+                <path d="M50 18C60 8 74 8 84 18C74 26 60 26 50 18Z" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                <circle cx="67" cy="18" r="5.5" stroke="currentColor" stroke-width="1.2"/>
+                <circle cx="67" cy="18" r="2" fill="currentColor"/>
+                <circle cx="68.8" cy="16.2" r="1" fill="var(--bg-primary)"/>
+            </svg>
+        </div>
+
+        <h1 class="font-literary text-3xl sm:text-4xl font-normal tracking-wide mb-3" style="color: var(--text-primary);">
+            عَينٌ تَرعاكَ حتّى تُنجِز
+        </h1>
+        
+        <p class="text-sm sm:text-base max-w-xs sm:max-w-sm leading-relaxed mb-10 font-light" style="color: var(--text-secondary);">
+            جلسة تركيز صامتة مدتها ساعة واحدة. لا تترك مقعدك قبل أن يكتمل الوقت.
+        </p>
+
+        <button id="start-btn" class="pencil-btn px-10 py-3.5 rounded-full text-base sm:text-lg font-medium tracking-wide cursor-pointer">
+            ابدأ المذاكرة
+        </button>
+
+        <!-- عرض آخر جلسة مكتملة إن وجدت بشكل شديد البساطة -->
+        <p id="last-session-note" class="mt-8 text-xs opacity-0 transition-opacity duration-500" style="color: var(--text-muted);"></p>
+    </main>
+
+
+    <!-- ==================== 2. شاشة المذاكرة والمراقبة ==================== -->
+    <section id="study-screen" class="screen-transition hidden-screen fixed inset-0 z-10 flex flex-col justify-between">
+        
+        <!-- الشريط العلوي: المؤقت في أعلى اليمين -->
+        <header class="w-full flex items-center justify-between px-5 pt-5 sm:px-8 sm:pt-7 z-20 pointer-events-none">
+            <!-- المؤقت الصغير الدقيق في أعلى اليمين (RTL: يظهر في اليمين تلقائياً) -->
+            <div class="flex items-center gap-2 pointer-events-auto">
+                <div class="timer-pill px-3.5 py-1.5 rounded-xl flex items-center gap-2.5" dir="ltr">
+                    <span id="status-dot" class="w-1.5 h-1.5 rounded-full transition-colors duration-300" style="background-color: var(--text-primary); opacity: 0.75;"></span>
+                    <span id="timer-display" class="text-sm sm:text-base font-medium tracking-wider" style="color: var(--text-primary);">00:00:00</span>
+                </div>
+
+                <!-- مؤشر خفي لاكتمال الساعة يظهر فقط عند إتمام 60 دقيقة -->
+                <div id="goal-complete-badge" class="hidden text-xs px-3 py-1.5 rounded-full border" style="background: var(--surface-glass); color: var(--text-secondary); border-color: var(--border-subtle);">
+                    اكتملت الساعة بنجاح
+                </div>
+
+                <!-- شارة حالة الإيقاف المؤقت -->
+                <div id="paused-badge" class="hidden text-xs px-3 py-1.5 rounded-full border font-medium" style="background: var(--surface-glass); color: var(--text-primary); border-color: var(--border-strong);">
+                    متوقف مؤقتاً
+                </div>
+            </div>
+
+            <!-- مساحة فارغة للموازنة مع الأزرار العلوية اليسرى -->
+            <div class="w-20"></div>
+        </header>
+
+        <!-- منطقة الرسم الفني للعينين والدموع في منتصف الشاشة -->
+        <div id="canvas-container" class="absolute inset-0 w-full h-full flex items-center justify-center">
+            <canvas id="eyes-canvas"></canvas>
+        </div>
+
+        <!-- منطقة الرسائل العاطفية وأزرار التحكم بالجلسة في الأسفل -->
+        <footer class="w-full flex flex-col items-center justify-end pb-8 sm:pb-11 px-6 z-20 pointer-events-none">
+            
+            <!-- حاوية الرسالة القصيرة ("عالأقل كمل الصفحة دي" / العبارات التحفيزية الـ 50 / "ودّع أحلامك") -->
+            <div id="message-container" class="min-h-[64px] max-w-md flex flex-col items-center justify-center mb-4 text-center px-2">
+                <p id="emotional-text" class="font-literary text-xl sm:text-2xl md:text-3xl tracking-wide leading-relaxed hidden" style="color: var(--text-primary);"></p>
+                <p id="sub-hint-text" class="text-xs mt-1.5 hidden" style="color: var(--text-muted);"></p>
+            </div>
+
+            <!-- أزرار التحكم بالجلسة: إيقاف مؤقت + إنهاء الجلسة -->
+            <div class="pointer-events-auto flex items-center justify-center gap-3">
+                <button id="pause-btn" class="subtle-glass-btn px-5 py-2.5 rounded-full text-xs sm:text-sm font-normal flex items-center gap-1.5 cursor-pointer">
+                    <svg id="pause-icon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="6" y="4" width="4" height="16"></rect>
+                        <rect x="14" y="4" width="4" height="16"></rect>
+                    </svg>
+                    <svg id="play-icon" class="w-3.5 h-3.5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                    </svg>
+                    <span id="pause-btn-text">إيقاف مؤقت</span>
+                </button>
+
+                <button id="exit-btn" class="subtle-glass-btn px-6 py-2.5 rounded-full text-xs sm:text-sm font-normal cursor-pointer">
+                    إنهاء الجلسة
+                </button>
+            </div>
+        </footer>
+    </section>
+
+    <!-- ==================== نافذة كتابة رسالة لنفسك قبل بدء الجلسة ==================== -->
+    <div id="self-note-modal" class="screen-transition hidden-screen fixed inset-0 z-50 flex items-center justify-center px-5" style="background: rgba(0, 0, 0, 0.35); backdrop-filter: blur(5px);">
+        <div class="modal-card w-full max-w-sm rounded-3xl p-6 sm:p-7 text-center">
+            <h3 class="font-literary text-2xl sm:text-3xl mb-2" style="color: var(--text-primary);">
+                رسالة لنفسك
+            </h3>
+            <p class="text-xs sm:text-sm mb-4 leading-relaxed" style="color: var(--text-secondary);">
+                اكتب تذكيراً أو هدفاً لنفسك ليظهر لك إذا فكّرت في الاستسلام والخروج من الجلسة.
+            </p>
+            <textarea id="self-note-input" rows="3" maxlength="220" placeholder="مثال: افتكر حلمك وتعب أهلك.. فاضل شوية وتوصل" class="w-full rounded-2xl p-3.5 text-sm outline-none resize-none mb-5 leading-relaxed" style="background: var(--surface-glass); border: 1px solid var(--border-subtle); color: var(--text-primary);"></textarea>
+            <div class="flex items-center justify-center gap-3">
+                <button id="save-self-note-btn" class="pencil-btn flex-1 py-2.5 rounded-full text-xs sm:text-sm font-medium cursor-pointer">
+                    حفظ الرسالة
+                </button>
+                <button id="close-self-note-btn" class="subtle-glass-btn flex-1 py-2.5 rounded-full text-xs sm:text-sm font-medium cursor-pointer">
+                    إلغاء
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== نافذة عرض رسالة النفس أولاً عند محاولة الخروج بعد الـ 5 دقائق ==================== -->
+    <div id="self-note-reminder-modal" class="screen-transition hidden-screen fixed inset-0 z-50 flex items-center justify-center px-5" style="background: rgba(0, 0, 0, 0.42); backdrop-filter: blur(6px);">
+        <div class="modal-card w-full max-w-sm rounded-3xl p-6 sm:p-8 text-center">
+            <p class="text-xs mb-2 tracking-wide" style="color: var(--text-muted);">
+                رسالتك لنفسك قبل أن تبدأ:
+            </p>
+            <div class="rounded-2xl p-4 mb-6" style="background: var(--surface-glass); border: 1px solid var(--border-subtle);">
+                <p id="self-note-display-text" class="font-literary text-xl sm:text-2xl leading-relaxed" style="color: var(--text-primary);"></p>
+            </div>
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <button id="note-stay-btn" class="pencil-btn w-full sm:flex-1 py-3 rounded-full text-xs sm:text-sm font-medium cursor-pointer">
+                    العودة للمذاكرة
+                </button>
+                <button id="note-proceed-exit-btn" class="subtle-glass-btn w-full sm:flex-1 py-3 rounded-full text-xs sm:text-sm font-medium cursor-pointer">
+                    متابعة الخروج
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== نافذة تأكيد الإنهاء بعد البكاء (المحاولة الثانية) ==================== -->
+    <div id="confirm-exit-modal" class="screen-transition hidden-screen fixed inset-0 z-50 flex items-center justify-center px-5" style="background: rgba(0, 0, 0, 0.38); backdrop-filter: blur(5px);">
+        <div class="modal-card w-full max-w-sm rounded-3xl p-6 sm:p-8 text-center">
+            <h3 class="font-literary text-2xl sm:text-3xl mb-3 leading-snug" style="color: var(--text-primary);">
+                اذهب واستمتع وضيّع وقتك 💔
+            </h3>
+            <p class="text-xs sm:text-sm mb-7 leading-relaxed" style="color: var(--text-secondary);">
+                هل أنت متأكد أنك تريد إنهاء جلسة المذاكرة؟
+            </p>
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <button id="resume-study-btn" class="pencil-btn w-full sm:flex-1 py-3 rounded-full text-xs sm:text-sm font-medium cursor-pointer">
+                    العودة للمذاكرة
+                </button>
+                <button id="confirm-end-btn" class="subtle-glass-btn w-full sm:flex-1 py-3 rounded-full text-xs sm:text-sm font-medium cursor-pointer">
+                    تأكيد الإنهاء
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== نافذة سجل جلسات المذاكرة ==================== -->
+    <div id="history-modal" class="screen-transition hidden-screen fixed inset-0 z-50 flex items-center justify-center px-5" style="background: rgba(0, 0, 0, 0.35); backdrop-filter: blur(5px);">
+        <div class="modal-card w-full max-w-md rounded-3xl p-6 sm:p-7 flex flex-col max-h-[80vh]">
+            <div class="flex items-center justify-between mb-4 pb-3 border-b" style="border-color: var(--border-subtle);">
+                <h3 class="font-literary text-2xl" style="color: var(--text-primary);">سجل جلسات المذاكرة</h3>
+                <button id="close-history-btn" class="subtle-glass-btn w-8 h-8 rounded-full flex items-center justify-center text-sm cursor-pointer" aria-label="إغلاق السجل">
+                    ✕
+                </button>
+            </div>
+            <div id="history-list" class="custom-scroll overflow-y-auto flex-1 space-y-2.5 pr-1">
+                <!-- يتم ملء السجلات ديناميكياً -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 3. شاشة ملخص الجلسة الهادئ (عند الخروج) ==================== -->
+    <div id="summary-overlay" class="screen-transition hidden-screen fixed inset-0 z-30 backdrop-blur-md flex flex-col items-center justify-center px-6 text-center" style="background-color: var(--modal-bg);">
+        <p id="summary-title" class="font-literary text-2xl sm:text-3xl mb-2" style="color: var(--text-primary);">انتهت الجلسة</p>
+        <p id="summary-duration" class="text-sm mb-8" style="color: var(--text-secondary);" dir="ltr">00:00:00</p>
+        <button id="return-home-btn" class="pencil-btn px-8 py-3 rounded-full text-sm font-medium cursor-pointer">
+            العودة للبداية
+        </button>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * محرك الرسم الواقعي للعينين ونظام الفيزياء للدموع وإدارة الجلسة
+         * ============================================================================
+         */
+
+        // الثوابت الزمنية (ساعة واحدة = 3600 ثانية، 5 دقائق إضافية = 300 ثانية)
+        const ONE_HOUR_SECONDS = 3600;
+        const FIVE_MINUTES_SECONDS = 300;
+        const STORAGE_THEME_KEY = 'muraqib_theme_mode';
+        const STORAGE_HISTORY_KEY = 'muraqib_study_sessions_v1';
+        const STORAGE_SELF_NOTE_KEY = 'muraqib_self_reminder_note';
+
+        // 50 عبارة تحفيزية قوية تظهر بالتتابع في كل ضغطة بعد العبارة الأولى أثناء الـ 5 دقائق
+        const MOTIVATIONAL_QUOTES = [
+            "النجاح لا ينتظر المترددين.. أكمل ما بدأت!",
+            "تعب هذه اللحظة سيزول، وفخر الإنجاز سيبقى للأبد.",
+            "كل صفحة تقرؤها الآن ترفعك درجة نحو حلمك.",
+            "لا تستسلم وأنت في منتصف الطريق، القمة تستحق.",
+            "الفرق بين الناجح وغيره هو الاستمرار حين يملّ الجميع.",
+            "نفسك المستقبلية ستشكرك على صبرك الآن.",
+            "ركّز الآن، فالوقت الذي يضيع لا يعود.",
+            "أنت أقوى من رغبتك في الراحة المؤقتة.",
+            "خطوة صغيرة كل دقيقة تصنع معجزة في النهاية.",
+            "تذكّر لماذا بدأت هذه الجلسة من الأساس.",
+            "الأحلام الكبيرة لا تتحقق بالانسحاب المبكر.",
+            "اجعل هذه الساعة شاهدة على انضباطك وقوة إرادتك.",
+            "لا تدع الكسل يسرق منك مستقبلاً تستحقه.",
+            "الصبر على المذاكرة مرّ، لكن ثماره حلوة جداً.",
+            "كل دقيقة صمود الآن توفر عليك ندم الغد.",
+            "أغلق أبواب التشتت، مستقبلك يُبنى في هذه اللحظات.",
+            "العظمة تُصنع في الساعات الصامتة التي لا يراك فيها أحد.",
+            "لا تؤجل إنجاز اليوم، فغداً له تحدياته الخاصة.",
+            "انتصر على رغبتك في التوقف الآن، وستنتصر في كل شيء.",
+            "أنت تبني مجدك سطراً بسطر وصفحة بصفحة.",
+            "الهروب من التعب الآن يعني البقاء في نفس المكان.",
+            "ثق بقدرتك، عقلك قادر على الاستيعاب أكثر مما تظن.",
+            "الدقائق القليلة المتبقية هي اختبار عزيمتك الحقيقي.",
+            "لا ترضَ بالقليل وأنت قادر على الوصول للأفضل.",
+            "كل جهد تبذله محفوظ ولن يضيع أبداً.",
+            "استمر.. فالفجر دائماً يأتي بعد أشد ساعات الليل ظلمة.",
+            "قوة الشخصية تظهر حين تلتزم بوعدك مع نفسك.",
+            "أنت الآن تسبق آلافاً اختاروا الراحة والاستسلام.",
+            "اجعل تركيزك كالسهم، لا ينحرف حتى يصيب هدفه.",
+            "لحظة الفرح بالنتيجة تستحق كل هذا العناء.",
+            "لا تسمح للملل أن يهزم طموحك الكبير.",
+            "تجاوز هذه اللحظة وستشعر بطاقة لم تعهدها.",
+            "الانضباط هو الجسر الوحيد بين أحلامك وواقعك.",
+            "كن فخوراً بنفسك لأنك ما زلت تحاول وتقاوم.",
+            "الوقت يمضي في كل الأحوال، فاجعله يمضي في صالحك.",
+            "لا تتوقف عندما تتعب، توقف فقط عندما تنتهي.",
+            "أنت تصنع لنفسك مكانة لا يصل إليها إلا المثابرون.",
+            "كل معلومة تفهمها الآن هي سلاحك في المستقبل.",
+            "قاوم الرغبة في الإغلاق، الباقي أقل مما مضى.",
+            "الإرادة الحقيقية تظهر عند الرغبة في التراجع.",
+            "حلمك ينتظرك على الطرف الآخر من هذه الصفحة.",
+            "لا تمنح الأعذار فرصة للسيطرة على يومك.",
+            "أنت مسؤول عن مستقبلك، فاصنعه بيديك الآن.",
+            "التركيز العميق هو سر التفوق في كل مجال.",
+            "تذكّر فرحة أهلك بنجاحك، أليست تستحق الصبر؟",
+            "كل ساعة مذاكرة هي استثمار مضمون في ذاتك.",
+            "لا تترك عملك ناقصاً، أتمّ مهمتك بشرف.",
+            "الصمود في الدقائق الصعبة هو ما يصنع الأبطال.",
+            "أوشكت على تجاوز العقبة، لا تتراجع الآن!",
+            "نفس عميق.. وعُد للسطر التالي بكل عزيمة."
+        ];
+
+        // حالة التطبيق والجلسة
+        const AppState = {
+            theme: 'light', // 'light' | 'dark'
+            isRunning: false,
+            isPaused: false,
+            startTimeMs: 0,
+            pausedAccumulatedMs: 0,
+            pauseStartedAtMs: null,
+            sessionStartDate: null,
+            elapsedSeconds: 0,
+            timerInterval: null,
+            sessionRecorded: false,
+            
+            // حالات محاولات الخروج والدموع:
+            // 0: طبيعي
+            // 1: المحاولة الأولى قبل ساعة
+            // 2: المحاولة الثانية بعد مرور 5 دقائق
+            exitAttempts: 0,
+            firstAttemptTimestampSec: null,
+            firstAttemptClickCount: 0, // عداد الضغطات في المحاولة الأولى لإظهار العبارة الأولى ثم الـ 50 عبارة بالتتابع
+            emotionalLevel: 0,
+            targetEmotionalLevel: 0,
+            finalCryBoost: false,
+
+            // إجهاد العين التدريجي (0 إلى 1)
+            fatigueLevel: 0,
+
+            // متغيرات حركة العين والرمش
+            blinkProgress: 0,
+            isBlinking: false,
+            blinkDir: 1,
+            nextBlinkTime: 0,
+            gazeX: 0,
+            gazeY: 0,
+            targetGazeX: 0,
+            targetGazeY: 0,
+            nextGazeShiftTime: 0,
+
+            // مصفوفة الدموع الفيزيائية وأحواض تجمع الدموع على الجفن
+            tears: [],
+            wetnessLeft: 0,
+            wetnessRight: 0,
+            lastTearSpawnTime: 0,
+            lastRightTearSpawnTime: 0,
+
+            // رسالة النفس المحفوظة قبل الجلسة
+            selfNote: ''
+        };
+
+        // عناصر واجهة المستخدم
+        const UI = {
+            startScreen: document.getElementById('start-screen'),
+            studyScreen: document.getElementById('study-screen'),
+            summaryOverlay: document.getElementById('summary-overlay'),
+            confirmExitModal: document.getElementById('confirm-exit-modal'),
+            historyModal: document.getElementById('history-modal'),
+            selfNoteModal: document.getElementById('self-note-modal'),
+            selfNoteReminderModal: document.getElementById('self-note-reminder-modal'),
+            startBtn: document.getElementById('start-btn'),
+            pauseBtn: document.getElementById('pause-btn'),
+            pauseBtnText: document.getElementById('pause-btn-text'),
+            pauseIcon: document.getElementById('pause-icon'),
+            playIcon: document.getElementById('play-icon'),
+            pausedBadge: document.getElementById('paused-badge'),
+            exitBtn: document.getElementById('exit-btn'),
+            resumeStudyBtn: document.getElementById('resume-study-btn'),
+            confirmEndBtn: document.getElementById('confirm-end-btn'),
+            returnHomeBtn: document.getElementById('return-home-btn'),
+            themeToggleBtn: document.getElementById('theme-toggle-btn'),
+            iconMoon: document.getElementById('icon-moon'),
+            iconSun: document.getElementById('icon-sun'),
+            openSelfNoteBtn: document.getElementById('open-self-note-btn'),
+            selfNoteIndicator: document.getElementById('self-note-indicator'),
+            selfNoteInput: document.getElementById('self-note-input'),
+            saveSelfNoteBtn: document.getElementById('save-self-note-btn'),
+            closeSelfNoteBtn: document.getElementById('close-self-note-btn'),
+            selfNoteDisplayText: document.getElementById('self-note-display-text'),
+            noteStayBtn: document.getElementById('note-stay-btn'),
+            noteProceedExitBtn: document.getElementById('note-proceed-exit-btn'),
+            openHistoryBtn: document.getElementById('open-history-btn'),
+            closeHistoryBtn: document.getElementById('close-history-btn'),
+            historyList: document.getElementById('history-list'),
+            timerDisplay: document.getElementById('timer-display'),
+            goalBadge: document.getElementById('goal-complete-badge'),
+            emotionalText: document.getElementById('emotional-text'),
+            subHintText: document.getElementById('sub-hint-text'),
+            summaryTitle: document.getElementById('summary-title'),
+            summaryDuration: document.getElementById('summary-duration'),
+            lastSessionNote: document.getElementById('last-session-note'),
+            canvas: document.getElementById('eyes-canvas'),
+            ctx: document.getElementById('eyes-canvas').getContext('2d')
+        };
+
+        // متغيرات أبعاد اللوحة
+        let canvasWidth = 0;
+        let canvasHeight = 0;
+        let dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+
+        // تخزين البنية الثابتة لشعيرات الحواجب والرموش والقزحية
+        let proceduralAssets = {
+            initialized: false,
+            leftBrowHairs: [],
+            rightBrowHairs: [],
+            leftUpperLashes: [],
+            rightUpperLashes: [],
+            leftLowerLashes: [],
+            rightLowerLashes: [],
+            irisFibers: [],
+            skinPores: []
+        };
+
+        /**
+         * ============================================================================
+         * 1. إدارة الوضع الليلي والنهاري وحفظ الاختيار
+         * ============================================================================
+         */
+        function applyTheme(themeName, save = true) {
+            AppState.theme = themeName === 'dark' ? 'dark' : 'light';
+            if (AppState.theme === 'dark') {
+                document.body.classList.add('dark-theme');
+                UI.iconMoon.classList.add('hidden');
+                UI.iconSun.classList.remove('hidden');
+            } else {
+                document.body.classList.remove('dark-theme');
+                UI.iconSun.classList.add('hidden');
+                UI.iconMoon.classList.remove('hidden');
+            }
+            if (save) {
+                try {
+                    localStorage.setItem(STORAGE_THEME_KEY, AppState.theme);
+                } catch (e) {}
+            }
+        }
+
+        function initSavedTheme() {
+            try {
+                const saved = localStorage.getItem(STORAGE_THEME_KEY);
+                if (saved === 'dark' || saved === 'light') {
+                    applyTheme(saved, false);
+                }
+            } catch (e) {}
+        }
+
+        function toggleTheme() {
+            const nextTheme = AppState.theme === 'light' ? 'dark' : 'light';
+            applyTheme(nextTheme, true);
+        }
+
+        /**
+         * ============================================================================
+         * إدارة رسالة النفس قبل بدء الجلسة
+         * ============================================================================
+         */
+        function initSavedSelfNote() {
+            try {
+                const savedNote = localStorage.getItem(STORAGE_SELF_NOTE_KEY) || '';
+                AppState.selfNote = savedNote.trim();
+                updateSelfNoteIndicator();
+            } catch (e) {}
+        }
+
+        function updateSelfNoteIndicator() {
+            if (AppState.selfNote.length > 0) {
+                UI.selfNoteIndicator.classList.remove('hidden');
+            } else {
+                UI.selfNoteIndicator.classList.add('hidden');
+            }
+        }
+
+        function openSelfNoteModal() {
+            UI.selfNoteInput.value = AppState.selfNote;
+            UI.selfNoteModal.classList.replace('hidden-screen', 'visible-screen');
+            setTimeout(() => UI.selfNoteInput.focus(), 150);
+        }
+
+        function closeSelfNoteModal() {
+            UI.selfNoteModal.classList.replace('visible-screen', 'hidden-screen');
+        }
+
+        function saveSelfNote() {
+            AppState.selfNote = UI.selfNoteInput.value.trim();
+            try {
+                localStorage.setItem(STORAGE_SELF_NOTE_KEY, AppState.selfNote);
+            } catch (e) {}
+            updateSelfNoteIndicator();
+            closeSelfNoteModal();
+        }
+
+        /**
+         * ============================================================================
+         * 2. تهيئة التفاصيل الفنية الدقيقة (مع الحواجب المحسّنة والأكثر تناسقاً)
+         * ============================================================================
+         */
+        function initProceduralArtDetails() {
+            if (proceduralAssets.initialized) return;
+
+            const generateBrow = (isLeft) => {
+                const hairs = [];
+                const totalHairs = 195;
+                const asymSeed = isLeft ? 0.03 : -0.03;
+
+                for (let i = 0; i < totalHairs; i++) {
+                    const t = i / (totalHairs - 1);
+                    const densityCurve = Math.sin(Math.pow(t, 0.78) * Math.PI * 0.92 + 0.12);
+                    const isBaseUndercoat = i % 3 === 0;
+
+                    let baseAngle;
+                    if (isLeft) {
+                        if (t < 0.22) {
+                            baseAngle = -1.28 + (t / 0.22) * 0.58;
+                        } else if (t < 0.65) {
+                            baseAngle = -0.70 + ((t - 0.22) / 0.43) * 0.68;
+                        } else {
+                            baseAngle = -0.02 + ((t - 0.65) / 0.35) * 0.44;
+                        }
+                    } else {
+                        if (t < 0.22) {
+                            baseAngle = Math.PI + 1.28 - (t / 0.22) * 0.58;
+                        } else if (t < 0.65) {
+                            baseAngle = Math.PI + 0.70 - ((t - 0.22) / 0.43) * 0.68;
+                        } else {
+                            baseAngle = Math.PI + 0.02 - ((t - 0.65) / 0.35) * 0.44;
+                        }
+                    }
+
+                    const ySpread = (Math.random() - 0.5) * (isBaseUndercoat ? 0.72 : 0.95);
+                    const edgeSoftness = 1 - Math.pow(Math.abs(ySpread) * 1.15, 2) * 0.55;
+
+                    hairs.push({
+                        t: t,
+                        yOffset: ySpread,
+                        length: (0.42 + densityCurve * 0.58) * (0.82 + Math.random() * 0.32) * edgeSoftness,
+                        angleOffset: (Math.random() - 0.5) * 0.14 + asymSeed * Math.sin(t * 9),
+                        angleBase: baseAngle,
+                        thickness: (isBaseUndercoat ? 0.95 : 0.62) + Math.random() * 0.65,
+                        alpha: (isBaseUndercoat ? 0.34 : 0.62) * edgeSoftness * (0.75 + densityCurve * 0.35),
+                        curve: (Math.random() - 0.5) * 0.24
+                    });
+                }
+                return hairs;
+            };
+
+            proceduralAssets.leftBrowHairs = generateBrow(true);
+            proceduralAssets.rightBrowHairs = generateBrow(false);
+
+            const generateUpperLashes = (isLeft) => {
+                const lashes = [];
+                const count = 46;
+                for (let i = 0; i < count; i++) {
+                    const t = i / (count - 1);
+                    const arch = Math.sin(t * Math.PI * 0.85 + 0.15);
+                    const cluster = Math.sin(t * 28) * 0.12;
+                    lashes.push({
+                        t: t,
+                        length: (0.45 + arch * 0.75 + (t > 0.55 ? (t - 0.55) * 0.45 : 0)) * (0.85 + Math.random() * 0.3),
+                        curl: 0.25 + t * 0.35 + (Math.random() - 0.5) * 0.12,
+                        lean: (isLeft ? -1 : 1) * (0.55 - t * 1.35) + cluster,
+                        thickness: 0.9 + arch * 0.85 + Math.random() * 0.4,
+                        alpha: 0.65 + arch * 0.3
+                    });
+                }
+                return lashes;
+            };
+
+            proceduralAssets.leftUpperLashes = generateUpperLashes(true);
+            proceduralAssets.rightUpperLashes = generateUpperLashes(false);
+
+            const generateLowerLashes = (isLeft) => {
+                const lashes = [];
+                const count = 28;
+                for (let i = 0; i < count; i++) {
+                    const t = 0.12 + (i / (count - 1)) * 0.82;
+                    const arch = Math.sin(t * Math.PI);
+                    lashes.push({
+                        t: t,
+                        length: (0.22 + arch * 0.32) * (0.8 + Math.random() * 0.4),
+                        lean: (isLeft ? -1 : 1) * (0.35 - t * 0.95),
+                        thickness: 0.55 + Math.random() * 0.45,
+                        alpha: 0.35 + arch * 0.35
+                    });
+                }
+                return lashes;
+            };
+
+            proceduralAssets.leftLowerLashes = generateLowerLashes(true);
+            proceduralAssets.rightLowerLashes = generateLowerLashes(false);
+
+            for (let i = 0; i < 160; i++) {
+                const angle = (i / 160) * Math.PI * 2 + (Math.random() - 0.5) * 0.04;
+                proceduralAssets.irisFibers.push({
+                    angle: angle,
+                    innerR: 0.36 + Math.random() * 0.14,
+                    outerR: 0.86 + Math.random() * 0.11,
+                    wave: (Math.random() - 0.5) * 0.08,
+                    isLight: Math.random() > 0.42,
+                    alpha: 0.15 + Math.random() * 0.32,
+                    width: 0.5 + Math.random() * 0.9
+                });
+            }
+
+            for (let i = 0; i < 90; i++) {
+                proceduralAssets.skinPores.push({
+                    xNorm: (Math.random() - 0.5) * 2.2,
+                    yNorm: 0.35 + Math.random() * 0.65,
+                    r: 0.4 + Math.random() * 0.9,
+                    alpha: 0.08 + Math.random() * 0.18
+                });
+            }
+
+            proceduralAssets.initialized = true;
+        }
+
+        function resizeCanvas() {
+            const container = document.getElementById('canvas-container');
+            canvasWidth = container.clientWidth;
+            canvasHeight = container.clientHeight;
+            dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+
+            UI.canvas.width = Math.floor(canvasWidth * dpr);
+            UI.canvas.height = Math.floor(canvasHeight * dpr);
+            UI.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function getEyeMetrics() {
+            const isPortrait = canvasHeight > canvasWidth;
+            let eyeWidth = isPortrait
+                ? Math.min(canvasWidth * 0.33, canvasHeight * 0.19)
+                : Math.min(canvasWidth * 0.23, canvasHeight * 0.34);
+
+            eyeWidth = Math.max(105, Math.min(eyeWidth, 255));
+            const eyeHeight = eyeWidth * 0.48;
+            const eyeSpacing = eyeWidth * 1.48;
+
+            const centerX = canvasWidth * 0.5;
+            const centerY = canvasHeight * (isPortrait ? 0.43 : 0.45);
+
+            return {
+                centerX,
+                centerY,
+                eyeWidth,
+                eyeHeight,
+                leftEyeX: centerX - eyeSpacing * 0.5,
+                rightEyeX: centerX + eyeSpacing * 0.5,
+                irisRadius: eyeHeight * 0.64
+            };
+        }
+
+        /**
+         * ============================================================================
+         * رسم العين الواحدة مع دعم الوضع الليلي وإجهاد العين التدريجي والحواجب المحسّنة
+         * ============================================================================
+         */
+        function drawSingleEye(ctx, metrics, isLeft, state) {
+            const cx = isLeft ? metrics.leftEyeX : metrics.rightEyeX;
+            const cy = metrics.centerY;
+            const w = metrics.eyeWidth;
+            const h = metrics.eyeHeight;
+            const dir = isLeft ? 1 : -1;
+            const isDark = state.theme === 'dark';
+
+            const sadness = Math.min(state.emotionalLevel, 2) * 0.5;
+            const fatigue = state.fatigueLevel;
+            const blink = state.blinkProgress;
+
+            ctx.save();
+
+            // ------------------------------------------------------------------
+            // الطبقة 1: التظليل الناعم لمحجر العين وجسر الأنف
+            // ------------------------------------------------------------------
+            const socketGrad = ctx.createRadialGradient(
+                cx + dir * w * 0.08, cy - h * 0.1, w * 0.1,
+                cx + dir * w * 0.05, cy + h * 0.05, w * 0.95
+            );
+            if (isDark) {
+                socketGrad.addColorStop(0, 'rgba(8, 9, 11, 0.46)');
+                socketGrad.addColorStop(0.48, 'rgba(12, 13, 16, 0.24)');
+                socketGrad.addColorStop(0.8, 'rgba(18, 19, 22, 0.08)');
+                socketGrad.addColorStop(1, 'rgba(20, 21, 23, 0)');
+            } else {
+                socketGrad.addColorStop(0, 'rgba(32, 30, 28, 0.24)');
+                socketGrad.addColorStop(0.45, 'rgba(48, 45, 42, 0.13)');
+                socketGrad.addColorStop(0.75, 'rgba(70, 66, 60, 0.05)');
+                socketGrad.addColorStop(1, 'rgba(246, 245, 242, 0)');
+            }
+
+            ctx.fillStyle = socketGrad;
+            ctx.beginPath();
+            ctx.ellipse(cx + dir * w * 0.06, cy, w * 0.95, h * 1.45, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (fatigue > 0.02) {
+                const underEyeFatigue = ctx.createRadialGradient(
+                    cx, cy + h * 0.58, w * 0.08,
+                    cx, cy + h * 0.62, w * 0.56
+                );
+                const fAlpha = fatigue * (isDark ? 0.22 : 0.14);
+                underEyeFatigue.addColorStop(0, `rgba(95, 72, 76, ${fAlpha})`);
+                underEyeFatigue.addColorStop(0.6, `rgba(85, 68, 72, ${fAlpha * 0.45})`);
+                underEyeFatigue.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                ctx.fillStyle = underEyeFatigue;
+                ctx.beginPath();
+                ctx.ellipse(cx, cy + h * 0.58, w * 0.55, h * 0.42, 0, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            const noseShadowGrad = ctx.createRadialGradient(
+                cx + dir * w * 0.58, cy + h * 0.15, w * 0.04,
+                cx + dir * w * 0.55, cy + h * 0.2, w * 0.48
+            );
+            if (isDark) {
+                noseShadowGrad.addColorStop(0, 'rgba(6, 7, 9, 0.48)');
+                noseShadowGrad.addColorStop(0.6, 'rgba(12, 13, 15, 0.16)');
+                noseShadowGrad.addColorStop(1, 'rgba(20, 21, 23, 0)');
+            } else {
+                noseShadowGrad.addColorStop(0, 'rgba(28, 26, 24, 0.26)');
+                noseShadowGrad.addColorStop(0.6, 'rgba(45, 42, 38, 0.08)');
+                noseShadowGrad.addColorStop(1, 'rgba(246, 245, 242, 0)');
+            }
+            ctx.fillStyle = noseShadowGrad;
+            ctx.beginPath();
+            ctx.ellipse(cx + dir * w * 0.56, cy + h * 0.18, w * 0.45, h * 1.1, dir * -0.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            proceduralAssets.skinPores.forEach(pore => {
+                const px = cx + pore.xNorm * w * 0.36;
+                const py = cy + h * 0.52 + pore.yNorm * h * 0.65;
+                ctx.fillStyle = isDark
+                    ? `rgba(220, 218, 212, ${pore.alpha * 0.45})`
+                    : `rgba(255, 255, 255, ${pore.alpha})`;
+                ctx.beginPath();
+                ctx.arc(px, py, pore.r * (w / 180), 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // ------------------------------------------------------------------
+            // الطبقة 2: تحديد فتحة العين التشريحية
+            // ------------------------------------------------------------------
+            const innerX = cx + dir * (w * 0.52);
+            const innerY = cy + h * 0.09;
+            const outerX = cx - dir * (w * 0.52);
+            const outerY = cy - h * 0.03 + sadness * h * 0.06 + fatigue * h * 0.025;
+
+            const openFactor = 1 - blink * 0.96;
+            const upperArchHeight = h * (0.64 - sadness * 0.08 - fatigue * 0.055) * openFactor;
+            const lowerArchDepth = h * (0.48 - sadness * 0.04) * (1 - blink * 0.25);
+
+            const buildEyeOpeningPath = () => {
+                ctx.beginPath();
+                ctx.moveTo(innerX, innerY);
+                ctx.bezierCurveTo(
+                    cx + dir * w * 0.24, cy - upperArchHeight * 1.12 - sadness * h * 0.1,
+                    cx - dir * w * 0.22, cy - upperArchHeight * 1.05,
+                    outerX, outerY
+                );
+                ctx.bezierCurveTo(
+                    cx - dir * w * 0.22, cy + lowerArchDepth * 1.05,
+                    cx + dir * w * 0.24, cy + lowerArchDepth * 0.98,
+                    innerX, innerY
+                );
+                ctx.closePath();
+            };
+
+            // ------------------------------------------------------------------
+            // الطبقة 3: بياض العين (Sclera) + احمرار الإجهاد التدريجي الطبيعي
+            // ------------------------------------------------------------------
+            ctx.save();
+            buildEyeOpeningPath();
+            ctx.clip();
+
+            const scleraGrad = ctx.createRadialGradient(
+                cx + state.gazeX * w * 0.05, cy + state.gazeY * h * 0.05, w * 0.08,
+                cx, cy, w * 0.58
+            );
+            if (isDark) {
+                scleraGrad.addColorStop(0, '#eae7e1');
+                scleraGrad.addColorStop(0.62, '#d5d1c9');
+                scleraGrad.addColorStop(0.88, '#ada89e');
+                scleraGrad.addColorStop(1, '#7d7971');
+            } else {
+                scleraGrad.addColorStop(0, '#fcfbf9');
+                scleraGrad.addColorStop(0.62, '#ebe8e2');
+                scleraGrad.addColorStop(0.88, '#c7c2b9');
+                scleraGrad.addColorStop(1, '#99948b');
+            }
+
+            ctx.fillStyle = scleraGrad;
+            ctx.fillRect(cx - w * 0.65, cy - h * 0.85, w * 1.3, h * 1.7);
+
+            const fatiguePinkAlpha = fatigue * 0.16;
+            const tearRedness = state.emotionalLevel > 0.15
+                ? Math.min((state.emotionalLevel - 0.15) / 1.85, 1) * 0.16
+                : 0;
+            const totalPinkAlpha = Math.min(fatiguePinkAlpha + tearRedness, 0.26);
+
+            if (totalPinkAlpha > 0.005) {
+                const pinkEdgeGrad = ctx.createRadialGradient(
+                    cx, cy, w * 0.24,
+                    cx, cy, w * 0.55
+                );
+                pinkEdgeGrad.addColorStop(0, 'rgba(205, 125, 125, 0)');
+                pinkEdgeGrad.addColorStop(0.65, `rgba(198, 118, 120, ${totalPinkAlpha * 0.45})`);
+                pinkEdgeGrad.addColorStop(1, `rgba(188, 102, 106, ${totalPinkAlpha})`);
+                ctx.fillStyle = pinkEdgeGrad;
+                ctx.fillRect(cx - w * 0.65, cy - h * 0.85, w * 1.3, h * 1.7);
+
+                const cornerPink = ctx.createRadialGradient(
+                    innerX - dir * w * 0.05, innerY, 1,
+                    innerX - dir * w * 0.05, innerY, w * 0.22
+                );
+                cornerPink.addColorStop(0, `rgba(192, 108, 112, ${totalPinkAlpha * 0.85})`);
+                cornerPink.addColorStop(1, 'rgba(192, 108, 112, 0)');
+                ctx.fillStyle = cornerPink;
+                ctx.beginPath();
+                ctx.arc(innerX - dir * w * 0.05, innerY, w * 0.22, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            const caruncleGrad = ctx.createRadialGradient(
+                innerX - dir * w * 0.03, innerY, 1,
+                innerX - dir * w * 0.03, innerY, w * 0.11
+            );
+            caruncleGrad.addColorStop(0, 'rgba(145, 112, 108, 0.55)');
+            caruncleGrad.addColorStop(0.7, 'rgba(175, 148, 144, 0.25)');
+            caruncleGrad.addColorStop(1, 'rgba(235, 232, 226, 0)');
+            ctx.fillStyle = caruncleGrad;
+            ctx.beginPath();
+            ctx.arc(innerX - dir * w * 0.03, innerY, w * 0.11, 0, Math.PI * 2);
+            ctx.fill();
+
+            // ------------------------------------------------------------------
+            // الطبقة 4: القزحية الواقعية (Iris) والبؤبؤ (Pupil) والانعكاسات
+            // ------------------------------------------------------------------
+            const irisX = cx + state.gazeX * (w * 0.075);
+            const irisY = cy - h * 0.02 + state.gazeY * (h * 0.06);
+            const irisR = metrics.irisRadius;
+
+            const irisBaseGrad = ctx.createRadialGradient(
+                irisX, irisY, irisR * 0.25,
+                irisX, irisY, irisR
+            );
+            irisBaseGrad.addColorStop(0, '#5a768a');
+            irisBaseGrad.addColorStop(0.45, '#466175');
+            irisBaseGrad.addColorStop(0.82, '#2b3d4a');
+            irisBaseGrad.addColorStop(1, '#182128');
+
+            ctx.fillStyle = irisBaseGrad;
+            ctx.beginPath();
+            ctx.arc(irisX, irisY, irisR, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.save();
+            ctx.translate(irisX, irisY);
+            proceduralAssets.irisFibers.forEach(fiber => {
+                const cosA = Math.cos(fiber.angle);
+                const sinA = Math.sin(fiber.angle);
+                const cosMid = Math.cos(fiber.angle + fiber.wave);
+                const sinMid = Math.sin(fiber.angle + fiber.wave);
+
+                ctx.strokeStyle = fiber.isLight
+                    ? `rgba(175, 202, 220, ${fiber.alpha})`
+                    : `rgba(22, 32, 40, ${fiber.alpha * 1.15})`;
+                ctx.lineWidth = fiber.width * (irisR / 55);
+
+                ctx.beginPath();
+                ctx.moveTo(cosA * irisR * fiber.innerR, sinA * irisR * fiber.innerR);
+                ctx.quadraticCurveTo(
+                    cosMid * irisR * ((fiber.innerR + fiber.outerR) * 0.5),
+                    sinMid * irisR * ((fiber.innerR + fiber.outerR) * 0.5),
+                    cosA * irisR * fiber.outerR,
+                    sinA * irisR * fiber.outerR
+                );
+                ctx.stroke();
+            });
+
+            ctx.strokeStyle = 'rgba(185, 208, 222, 0.28)';
+            ctx.lineWidth = irisR * 0.045;
+            ctx.beginPath();
+            ctx.arc(0, 0, irisR * 0.46, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.strokeStyle = 'rgba(18, 22, 26, 0.85)';
+            ctx.lineWidth = irisR * 0.085;
+            ctx.beginPath();
+            ctx.arc(0, 0, irisR * 0.96, 0, Math.PI * 2);
+            ctx.stroke();
+
+            const pupilRadius = irisR * (0.34 + sadness * 0.045 + (isDark ? 0.025 : 0));
+            const pupilGrad = ctx.createRadialGradient(0, 0, pupilRadius * 0.2, 0, 0, pupilRadius);
+            pupilGrad.addColorStop(0, '#08090a');
+            pupilGrad.addColorStop(0.85, '#111315');
+            pupilGrad.addColorStop(1, 'rgba(17, 19, 21, 0.85)');
+
+            ctx.fillStyle = pupilGrad;
+            ctx.beginPath();
+            ctx.arc(0, 0, pupilRadius, 0, Math.PI * 2);
+            ctx.fill();
+
+            const glintDim = 1 - fatigue * 0.22;
+            ctx.fillStyle = `rgba(255, 255, 255, ${0.92 * glintDim})`;
+            ctx.beginPath();
+            ctx.ellipse(-irisR * 0.26, -irisR * 0.28, irisR * 0.14, irisR * 0.10, -0.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = `rgba(255, 255, 255, ${0.42 * glintDim})`;
+            ctx.beginPath();
+            ctx.arc(irisR * 0.24, irisR * 0.26, irisR * 0.055, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (state.emotionalLevel > 0.1) {
+                const tearGlintAlpha = Math.min(state.emotionalLevel * 0.42, 0.78);
+                ctx.strokeStyle = `rgba(255, 255, 255, ${tearGlintAlpha})`;
+                ctx.lineWidth = irisR * 0.055;
+                ctx.beginPath();
+                ctx.arc(0, 0, irisR * 0.82, Math.PI * 0.22, Math.PI * 0.78);
+                ctx.stroke();
+            }
+
+            ctx.restore();
+
+            // ------------------------------------------------------------------
+            // الطبقة 5: ظل الجفن العلوي الساقط على مقلة العين
+            // ------------------------------------------------------------------
+            const upperLidShadow = ctx.createLinearGradient(
+                cx, cy - upperArchHeight * 1.1,
+                cx, cy + h * 0.15
+            );
+            upperLidShadow.addColorStop(0, 'rgba(18, 17, 16, 0.68)');
+            upperLidShadow.addColorStop(0.32, 'rgba(24, 23, 21, 0.26)');
+            upperLidShadow.addColorStop(0.65, 'rgba(24, 23, 21, 0.03)');
+            upperLidShadow.addColorStop(1, 'rgba(24, 23, 21, 0)');
+
+            ctx.fillStyle = upperLidShadow;
+            ctx.fillRect(cx - w * 0.65, cy - h * 0.85, w * 1.3, h * 1.7);
+
+            ctx.restore();
+
+            // ------------------------------------------------------------------
+            // الطبقة 6: طيّة الجفن العلوي وحواف الجفون وتجمع الدموع على الجفن السفلي
+            // ------------------------------------------------------------------
+            ctx.save();
+            const creaseOffset = h * (0.28 + blink * 0.25 - sadness * 0.05);
+            ctx.strokeStyle = isDark ? 'rgba(180, 176, 168, 0.34)' : 'rgba(38, 35, 32, 0.58)';
+            ctx.lineWidth = Math.max(1.2, w * 0.0085);
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(innerX - dir * w * 0.06, innerY - h * 0.12);
+            ctx.bezierCurveTo(
+                cx + dir * w * 0.22, cy - upperArchHeight - creaseOffset - sadness * h * 0.12,
+                cx - dir * w * 0.25, cy - upperArchHeight - creaseOffset * 0.88,
+                outerX + dir * w * 0.03, outerY - h * 0.12
+            );
+            ctx.stroke();
+
+            const creaseShadow = ctx.createLinearGradient(
+                cx, cy - upperArchHeight - creaseOffset * 1.6,
+                cx, cy - upperArchHeight - creaseOffset * 0.4
+            );
+            creaseShadow.addColorStop(0, 'rgba(0, 0, 0, 0)');
+            creaseShadow.addColorStop(0.5, isDark ? 'rgba(5, 6, 8, 0.35)' : 'rgba(30, 28, 26, 0.16)');
+            creaseShadow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = creaseShadow;
+            ctx.beginPath();
+            ctx.ellipse(cx, cy - upperArchHeight - creaseOffset * 0.9, w * 0.48, h * 0.24, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = isDark ? '#0b0c0d' : '#181715';
+            ctx.lineWidth = Math.max(2.2, w * 0.017);
+            ctx.beginPath();
+            ctx.moveTo(innerX, innerY);
+            ctx.bezierCurveTo(
+                cx + dir * w * 0.24, cy - upperArchHeight * 1.12 - sadness * h * 0.1,
+                cx - dir * w * 0.22, cy - upperArchHeight * 1.05,
+                outerX, outerY
+            );
+            ctx.stroke();
+
+            ctx.strokeStyle = isDark ? 'rgba(175, 170, 162, 0.38)' : 'rgba(65, 60, 56, 0.48)';
+            ctx.lineWidth = Math.max(1.1, w * 0.0075);
+            ctx.beginPath();
+            ctx.moveTo(innerX, innerY);
+            ctx.bezierCurveTo(
+                cx + dir * w * 0.24, cy + lowerArchDepth * 0.98,
+                cx - dir * w * 0.22, cy + lowerArchDepth * 1.05,
+                outerX, outerY
+            );
+            ctx.stroke();
+
+            ctx.strokeStyle = isDark ? 'rgba(155, 150, 142, 0.24)' : 'rgba(42, 39, 36, 0.34)';
+            ctx.lineWidth = Math.max(1.0, w * 0.0065);
+            ctx.beginPath();
+            ctx.moveTo(innerX - dir * w * 0.05, innerY + h * 0.05);
+            ctx.bezierCurveTo(
+                cx + dir * w * 0.22, cy + lowerArchDepth * 1.13,
+                cx - dir * w * 0.22, cy + lowerArchDepth * 1.18,
+                outerX + dir * w * 0.02, outerY + h * 0.04
+            );
+            ctx.stroke();
+
+            const wetness = isLeft ? state.wetnessLeft : state.wetnessRight;
+            if (wetness > 0.02) {
+                const isHeavyCry = state.emotionalLevel > 1.15;
+                const poolThickness = isHeavyCry ? w * 0.026 * wetness : w * 0.011 * wetness;
+
+                if (isHeavyCry) {
+                    ctx.strokeStyle = isDark
+                        ? `rgba(210, 222, 232, ${0.32 * wetness})`
+                        : `rgba(255, 255, 255, ${0.65 * wetness})`;
+                    ctx.lineWidth = Math.max(2.5, poolThickness * 1.45);
+                    ctx.beginPath();
+                    ctx.moveTo(innerX - dir * w * 0.04, innerY + h * 0.02);
+                    ctx.bezierCurveTo(
+                        cx + dir * w * 0.22, cy + lowerArchDepth * 1.02,
+                        cx - dir * w * 0.22, cy + lowerArchDepth * 1.07,
+                        outerX + dir * w * 0.05, outerY + h * 0.03
+                    );
+                    ctx.stroke();
+                }
+
+                ctx.strokeStyle = `rgba(255, 255, 255, ${Math.min(wetness * 0.92, 0.96)})`;
+                ctx.lineWidth = Math.max(1.6, poolThickness * 0.72);
+                ctx.beginPath();
+                ctx.moveTo(innerX - dir * w * 0.06, innerY + h * 0.015);
+                ctx.bezierCurveTo(
+                    cx + dir * w * 0.22, cy + lowerArchDepth * 1.01,
+                    cx - dir * w * 0.22, cy + lowerArchDepth * 1.06,
+                    outerX + dir * w * 0.08, outerY + h * 0.025
+                );
+                ctx.stroke();
+            }
+
+            // ------------------------------------------------------------------
+            // الطبقة 7: الرموش العلوية والسفلية
+            // ------------------------------------------------------------------
+            const upperLashes = isLeft ? proceduralAssets.leftUpperLashes : proceduralAssets.rightUpperLashes;
+            const p0u = { x: innerX, y: innerY };
+            const p1u = { x: cx + dir * w * 0.24, y: cy - upperArchHeight * 1.12 - sadness * h * 0.1 };
+            const p2u = { x: cx - dir * w * 0.22, y: cy - upperArchHeight * 1.05 };
+            const p3u = { x: outerX, y: outerY };
+
+            const wetClump = state.emotionalLevel > 1.2 ? 0.16 : 0;
+
+            upperLashes.forEach((lash, idx) => {
+                const pt = evalCubicBezier(p0u, p1u, p2u, p3u, lash.t);
+                const lashLen = h * 0.42 * lash.length;
+                const verticalDir = -1 + blink * 1.55;
+                const clumpShift = wetClump * ((idx % 2 === 0) ? 0.12 : -0.12);
+                const tipX = pt.x + (lash.lean + clumpShift) * lashLen * 0.72;
+                const tipY = pt.y + verticalDir * lashLen * (1 - blink * 0.35);
+
+                const ctrlX = pt.x + lash.lean * lashLen * 0.22;
+                const ctrlY = pt.y + verticalDir * lashLen * 0.45;
+
+                ctx.strokeStyle = isDark
+                    ? `rgba(12, 13, 15, ${Math.min(lash.alpha + 0.15, 0.98)})`
+                    : `rgba(20, 19, 18, ${lash.alpha})`;
+                ctx.lineWidth = lash.thickness * (w / 185) * (1 + wetClump * 0.4);
+                ctx.beginPath();
+                ctx.moveTo(pt.x, pt.y);
+                ctx.quadraticCurveTo(ctrlX, ctrlY, tipX, tipY);
+                ctx.stroke();
+            });
+
+            const lowerLashes = isLeft ? proceduralAssets.leftLowerLashes : proceduralAssets.rightLowerLashes;
+            const p0l = { x: innerX, y: innerY + h * 0.03 };
+            const p1l = { x: cx + dir * w * 0.24, y: cy + lowerArchDepth * 1.08 };
+            const p2l = { x: cx - dir * w * 0.22, y: cy + lowerArchDepth * 1.14 };
+            const p3l = { x: outerX, y: outerY + h * 0.03 };
+
+            lowerLashes.forEach(lash => {
+                const pt = evalCubicBezier(p0l, p1l, p2l, p3l, lash.t);
+                const lashLen = h * 0.26 * lash.length;
+                const tipX = pt.x + lash.lean * lashLen * 0.65;
+                const tipY = pt.y + lashLen;
+
+                ctx.strokeStyle = isDark
+                    ? `rgba(18, 19, 22, ${Math.min(lash.alpha + 0.22, 0.85)})`
+                    : `rgba(34, 32, 30, ${lash.alpha})`;
+                ctx.lineWidth = lash.thickness * (w / 190);
+                ctx.beginPath();
+                ctx.moveTo(pt.x, pt.y);
+                ctx.quadraticCurveTo(pt.x + lash.lean * lashLen * 0.2, pt.y + lashLen * 0.5, tipX, tipY);
+                ctx.stroke();
+            });
+
+            // ------------------------------------------------------------------
+            // الطبقة 8: الحاجب المحسّن الأكثر تناسقاً وواقعية
+            // ------------------------------------------------------------------
+            drawEyebrow(ctx, cx, cy, w, h, dir, isLeft, sadness, isDark);
+
+            ctx.restore();
+        }
+
+        function drawEyebrow(ctx, cx, cy, w, h, dir, isLeft, sadness, isDark) {
+            const browHairs = isLeft ? proceduralAssets.leftBrowHairs : proceduralAssets.rightBrowHairs;
+            
+            const startX = cx + dir * (w * 0.54);
+            const startY = cy - h * (0.74 + sadness * 0.15);
+            
+            const peakX = cx - dir * (w * 0.18);
+            const peakY = cy - h * (0.95 - sadness * 0.05);
+            
+            const tailX = cx - dir * (w * 0.63);
+            const tailY = cy - h * (0.70 - sadness * 0.07);
+
+            ctx.save();
+            ctx.lineCap = 'round';
+
+            const browUnderGrad = ctx.createLinearGradient(startX, startY, tailX, tailY);
+            if (isDark) {
+                browUnderGrad.addColorStop(0, 'rgba(15, 16, 18, 0.14)');
+                browUnderGrad.addColorStop(0.35, 'rgba(12, 13, 15, 0.34)');
+                browUnderGrad.addColorStop(0.75, 'rgba(12, 13, 15, 0.24)');
+                browUnderGrad.addColorStop(1, 'rgba(15, 16, 18, 0.05)');
+            } else {
+                browUnderGrad.addColorStop(0, 'rgba(42, 39, 35, 0.10)');
+                browUnderGrad.addColorStop(0.35, 'rgba(35, 32, 29, 0.24)');
+                browUnderGrad.addColorStop(0.75, 'rgba(35, 32, 29, 0.16)');
+                browUnderGrad.addColorStop(1, 'rgba(42, 39, 35, 0.03)');
+            }
+
+            ctx.strokeStyle = browUnderGrad;
+            ctx.lineWidth = h * 0.20;
+            ctx.beginPath();
+            ctx.moveTo(startX - dir * w * 0.04, startY);
+            ctx.quadraticCurveTo(peakX, peakY, tailX + dir * w * 0.04, tailY);
+            ctx.stroke();
+
+            browHairs.forEach(hair => {
+                const t = hair.t;
+                const invT = 1 - t;
+                const bx = invT * invT * startX + 2 * invT * t * peakX + t * t * tailX;
+                const by = invT * invT * startY + 2 * invT * t * peakY + t * t * tailY;
+
+                const taperProfile = t < 0.15
+                    ? (0.78 + (t / 0.15) * 0.22)
+                    : (1 - Math.pow((t - 0.15) / 0.85, 1.35) * 0.68);
+                const browThickness = h * 0.155 * taperProfile;
+
+                const hairStartX = bx;
+                const hairStartY = by + hair.yOffset * browThickness;
+
+                const len = h * 0.30 * hair.length;
+                const angle = hair.angleBase + hair.angleOffset - sadness * dir * 0.11;
+
+                const hairEndX = hairStartX + Math.cos(angle) * len;
+                const hairEndY = hairStartY + Math.sin(angle) * len;
+
+                const ctrlX = (hairStartX + hairEndX) * 0.5 + hair.curve * len * 0.2;
+                const ctrlY = (hairStartY + hairEndY) * 0.5 - len * 0.09;
+
+                ctx.strokeStyle = isDark
+                    ? `rgba(18, 19, 22, ${Math.min(hair.alpha * 1.25, 0.92)})`
+                    : `rgba(30, 28, 25, ${hair.alpha})`;
+                ctx.lineWidth = hair.thickness * (w / 190);
+                ctx.beginPath();
+                ctx.moveTo(hairStartX, hairStartY);
+                ctx.quadraticCurveTo(ctrlX, ctrlY, hairEndX, hairEndY);
+                ctx.stroke();
+            });
+
+            ctx.restore();
+        }
+
+        function evalCubicBezier(p0, p1, p2, p3, t) {
+            const u = 1 - t;
+            const tt = t * t;
+            const uu = u * u;
+            const uuu = uu * u;
+            const ttt = tt * t;
+
+            return {
+                x: uuu * p0.x + 3 * uu * t * p1.x + 3 * u * tt * p2.x + ttt * p3.x,
+                y: uuu * p0.y + 3 * uu * t * p1.y + 3 * u * tt * p2.y + ttt * p3.y
+            };
+        }
+
+        /**
+         * ============================================================================
+         * نظام الدموع الفيزيائية المتطور
+         * ============================================================================
+         */
+        class RealisticTear {
+            constructor(isLeft, metrics, intensity, channelIndex = null) {
+                this.isLeft = isLeft;
+                this.intensity = intensity;
+                const cx = isLeft ? metrics.leftEyeX : metrics.rightEyeX;
+                const cy = metrics.centerY;
+                const w = metrics.eyeWidth;
+                const h = metrics.eyeHeight;
+                const dir = isLeft ? 1 : -1;
+
+                const channels = isLeft
+                    ? [0.06, 0.22, 0.38, 0.56, 0.72]
+                    : [0.09, 0.26, 0.44, 0.61, 0.78];
+
+                const chosenChannel = channelIndex !== null
+                    ? channels[channelIndex % channels.length]
+                    : channels[Math.floor(Math.random() * channels.length)];
+
+                const jitter = (Math.random() - 0.5) * 0.06;
+                const spawnOffset = Math.max(0.03, Math.min(0.84, chosenChannel + jitter));
+
+                this.x = cx + dir * (w * (0.44 - spawnOffset * 0.84));
+                this.y = cy + h * (0.12 + Math.sin(spawnOffset * Math.PI) * 0.36);
+
+                this.phase = 'gathering';
+                this.gatherProgress = intensity >= 2 ? 0.35 : 0;
+                this.gatherSpeed = intensity >= 2
+                    ? (0.022 + Math.random() * 0.018)
+                    : (0.008 + Math.random() * 0.007);
+
+                const sizeRoll = Math.random();
+                const scaleFactor = intensity >= 2
+                    ? (0.65 + sizeRoll * 0.95)
+                    : (0.75 + sizeRoll * 0.45);
+
+                const baseRadius = (w / 180) * (3.1 * scaleFactor + (intensity >= 2 ? 0.6 : 0));
+                this.maxRadius = baseRadius;
+                this.radius = baseRadius * 0.3;
+
+                this.vy = 0;
+                const cheekSlope = (spawnOffset - 0.38) * -dir * 0.14;
+                this.vx = cheekSlope + (Math.random() - 0.5) * 0.06;
+                this.wobblePhase = Math.random() * Math.PI * 2;
+                this.wobbleFreq = 0.06 + Math.random() * 0.05;
+                this.opacity = intensity >= 2 ? (0.78 + Math.random() * 0.18) : 0.85;
+                this.trail = [{ x: this.x, y: this.y, r: this.radius * 0.4 }];
+                this.maxTrailLen = intensity >= 2 ? 58 : 34;
+                this.dead = false;
+            }
+
+            update(dt, maxHeight) {
+                if (this.phase === 'gathering') {
+                    this.gatherProgress += this.gatherSpeed * dt * 60;
+                    this.radius = this.maxRadius * (0.3 + 0.7 * Math.min(this.gatherProgress, 1));
+                    
+                    if (this.gatherProgress >= 1) {
+                        this.phase = 'falling';
+                        this.vy = this.intensity >= 2
+                            ? (0.45 + Math.random() * 0.45)
+                            : (0.28 + Math.random() * 0.22);
+                    }
+                } else {
+                    const maxFallSpeed = this.intensity >= 2 ? 3.2 : 2.35;
+                    const gravityAccel = this.intensity >= 2 ? 0.032 : 0.022;
+                    this.vy = Math.min(this.vy + gravityAccel * dt * 60, maxFallSpeed);
+                    this.wobblePhase += this.wobbleFreq * dt * 60;
+                    
+                    this.x += (this.vx + Math.sin(this.wobblePhase) * 0.16) * dt * 60;
+                    this.y += this.vy * dt * 60;
+
+                    const lastPt = this.trail[this.trail.length - 1];
+                    if (!lastPt || Math.hypot(this.x - lastPt.x, this.y - lastPt.y) > 2.6) {
+                        this.trail.push({ x: this.x, y: this.y, r: this.radius * 0.42 });
+                        if (this.trail.length > this.maxTrailLen) this.trail.shift();
+                    }
+
+                    const fadeStart = this.intensity >= 2 ? maxHeight * 0.68 : maxHeight * 0.62;
+                    if (this.y > fadeStart) {
+                        this.opacity -= 0.0085 * dt * 60;
+                        this.radius *= 0.996;
+                    }
+
+                    if (this.opacity <= 0.02 || this.y > maxHeight * 0.86) {
+                        this.dead = true;
+                    }
+                }
+            }
+
+            draw(ctx, isDark) {
+                if (this.dead) return;
+                ctx.save();
+
+                if (this.trail.length > 2) {
+                    for (let i = 1; i < this.trail.length; i++) {
+                        const p1 = this.trail[i - 1];
+                        const p2 = this.trail[i];
+                        const ratio = i / this.trail.length;
+
+                        if (this.intensity >= 2) {
+                            ctx.strokeStyle = isDark
+                                ? `rgba(10, 12, 15, ${0.22 * ratio * this.opacity})`
+                                : `rgba(45, 48, 54, ${0.12 * ratio * this.opacity})`;
+                            ctx.lineWidth = p2.r * 1.55;
+                            ctx.lineCap = 'round';
+                            ctx.beginPath();
+                            ctx.moveTo(p1.x + 0.8, p1.y + 0.8);
+                            ctx.lineTo(p2.x + 0.8, p2.y + 0.8);
+                            ctx.stroke();
+                        }
+
+                        ctx.strokeStyle = isDark
+                            ? `rgba(215, 226, 236, ${0.28 * ratio * this.opacity})`
+                            : `rgba(255, 255, 255, ${0.46 * ratio * this.opacity})`;
+                        ctx.lineWidth = p2.r * 1.05;
+                        ctx.lineCap = 'round';
+                        ctx.beginPath();
+                        ctx.moveTo(p1.x, p1.y);
+                        ctx.lineTo(p2.x, p2.y);
+                        ctx.stroke();
+                    }
+                }
+
+                const stretch = this.phase === 'falling'
+                    ? (1.28 + Math.min(this.vy * 0.08, 0.25))
+                    : 1.05;
+                const rx = this.radius;
+                const ry = this.radius * stretch;
+
+                ctx.fillStyle = isDark
+                    ? `rgba(4, 5, 7, ${0.34 * this.opacity})`
+                    : `rgba(28, 26, 24, ${0.18 * this.opacity})`;
+                ctx.beginPath();
+                ctx.ellipse(this.x + rx * 0.18, this.y + ry * 0.25, rx * 1.06, ry * 1.06, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                const dropGrad = ctx.createRadialGradient(
+                    this.x - rx * 0.3, this.y - ry * 0.3, rx * 0.1,
+                    this.x, this.y, ry * 1.12
+                );
+                if (isDark) {
+                    dropGrad.addColorStop(0, `rgba(235, 244, 252, ${0.65 * this.opacity})`);
+                    dropGrad.addColorStop(0.55, `rgba(165, 182, 198, ${0.24 * this.opacity})`);
+                    dropGrad.addColorStop(0.88, `rgba(95, 110, 125, ${0.26 * this.opacity})`);
+                    dropGrad.addColorStop(1, `rgba(210, 224, 236, ${0.34 * this.opacity})`);
+                } else {
+                    dropGrad.addColorStop(0, `rgba(255, 255, 255, ${0.78 * this.opacity})`);
+                    dropGrad.addColorStop(0.55, `rgba(225, 232, 238, ${0.32 * this.opacity})`);
+                    dropGrad.addColorStop(0.88, `rgba(95, 102, 110, ${0.28 * this.opacity})`);
+                    dropGrad.addColorStop(1, `rgba(45, 48, 52, ${0.38 * this.opacity})`);
+                }
+
+                ctx.fillStyle = dropGrad;
+                ctx.beginPath();
+                ctx.moveTo(this.x, this.y - ry * 1.18);
+                ctx.bezierCurveTo(
+                    this.x + rx * 1.05, this.y - ry * 0.25,
+                    this.x + rx * 1.02, this.y + ry * 0.85,
+                    this.x, this.y + ry
+                );
+                ctx.bezierCurveTo(
+                    this.x - rx * 1.02, this.y + ry * 0.85,
+                    this.x - rx * 1.05, this.y - ry * 0.25,
+                    this.x, this.y - ry * 1.18
+                );
+                ctx.fill();
+
+                ctx.fillStyle = `rgba(255, 255, 255, ${0.95 * this.opacity})`;
+                ctx.beginPath();
+                ctx.ellipse(this.x - rx * 0.32, this.y - ry * 0.28, rx * 0.28, ry * 0.18, -0.4, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = `rgba(255, 255, 255, ${0.58 * this.opacity})`;
+                ctx.beginPath();
+                ctx.arc(this.x + rx * 0.22, this.y + ry * 0.55, rx * 0.16, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.restore();
+            }
+        }
+
+        /**
+         * تحديث منطق الحركة والدموع والرمش والإجهاد في كل إطار
+         */
+        let lastFrameTime = performance.now();
+
+        function updateSimulation(now) {
+            const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
+            lastFrameTime = now;
+
+            const lerpRate = 1.8 * dt;
+            AppState.emotionalLevel += (AppState.targetEmotionalLevel - AppState.emotionalLevel) * lerpRate;
+
+            let targetFatigue = 0;
+            if (AppState.isRunning && AppState.elapsedSeconds > 600) {
+                targetFatigue = Math.min((AppState.elapsedSeconds - 600) / 2700, 1);
+            }
+            AppState.fatigueLevel += (targetFatigue - AppState.fatigueLevel) * (0.4 * dt);
+
+            const targetWetness = AppState.targetEmotionalLevel === 0
+                ? 0
+                : (AppState.targetEmotionalLevel === 1 ? 0.65 : 1.0);
+            AppState.wetnessLeft += (targetWetness - AppState.wetnessLeft) * (1.4 * dt);
+            AppState.wetnessRight += (targetWetness - AppState.wetnessRight) * (1.4 * dt);
+
+            if (!AppState.isBlinking && now >= AppState.nextBlinkTime) {
+                AppState.isBlinking = true;
+                AppState.blinkDir = 1;
+            }
+
+            if (AppState.isBlinking) {
+                const blinkSpeed = 9.5 - AppState.fatigueLevel * 2.4;
+                AppState.blinkProgress += AppState.blinkDir * blinkSpeed * dt;
+                if (AppState.blinkProgress >= 1) {
+                    AppState.blinkProgress = 1;
+                    AppState.blinkDir = -1;
+                } else if (AppState.blinkProgress <= 0) {
+                    AppState.blinkProgress = 0;
+                    AppState.isBlinking = false;
+                    AppState.nextBlinkTime = now + 3500 + Math.random() * 4200;
+                }
+            }
+
+            if (now >= AppState.nextGazeShiftTime) {
+                AppState.targetGazeX = (Math.random() - 0.5) * 0.22;
+                AppState.targetGazeY = (Math.random() - 0.5) * 0.16;
+                AppState.nextGazeShiftTime = now + 4500 + Math.random() * 4000;
+            }
+            AppState.gazeX += (AppState.targetGazeX - AppState.gazeX) * (1.5 * dt);
+            AppState.gazeY += (AppState.targetGazeY - AppState.gazeY) * (1.5 * dt);
+
+            const metrics = getEyeMetrics();
+            if (AppState.targetEmotionalLevel === 1) {
+                if (now - AppState.lastTearSpawnTime > 5200 && AppState.tears.length < 3) {
+                    const chooseLeft = Math.random() > 0.5;
+                    AppState.tears.push(new RealisticTear(chooseLeft, metrics, 1));
+                    AppState.lastTearSpawnTime = now;
+                }
+            } else if (AppState.targetEmotionalLevel === 2) {
+                const leftInterval = AppState.finalCryBoost ? 240 : 420;
+                const rightInterval = AppState.finalCryBoost ? 270 : 470;
+                const maxActiveTears = AppState.finalCryBoost ? 36 : 24;
+
+                if (now - AppState.lastTearSpawnTime > leftInterval && AppState.tears.length < maxActiveTears) {
+                    const ch = Math.floor(Math.random() * 5);
+                    AppState.tears.push(new RealisticTear(true, metrics, 2, ch));
+                    if (Math.random() > 0.55) {
+                        AppState.tears.push(new RealisticTear(true, metrics, 2, (ch + 2) % 5));
+                    }
+                    AppState.lastTearSpawnTime = now;
+                }
+
+                if (now - AppState.lastRightTearSpawnTime > rightInterval && AppState.tears.length < maxActiveTears) {
+                    const chR = Math.floor(Math.random() * 5);
+                    AppState.tears.push(new RealisticTear(false, metrics, 2, chR));
+                    if (Math.random() > 0.55) {
+                        AppState.tears.push(new RealisticTear(false, metrics, 2, (chR + 3) % 5));
+                    }
+                    AppState.lastRightTearSpawnTime = now;
+                }
+            }
+
+            for (let i = AppState.tears.length - 1; i >= 0; i--) {
+                AppState.tears[i].update(dt, canvasHeight);
+                if (AppState.tears[i].dead) {
+                    AppState.tears.splice(i, 1);
+                }
+            }
+        }
+
+        function renderLoop(now) {
+            updateSimulation(now);
+
+            const ctx = UI.ctx;
+            const isDark = AppState.theme === 'dark';
+            ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+
+            const metrics = getEyeMetrics();
+
+            const bridgeGrad = ctx.createRadialGradient(
+                metrics.centerX, metrics.centerY + metrics.eyeHeight * 0.35, 2,
+                metrics.centerX, metrics.centerY + metrics.eyeHeight * 0.35, metrics.eyeWidth * 0.45
+            );
+            if (isDark) {
+                bridgeGrad.addColorStop(0, 'rgba(6, 7, 9, 0.28)');
+                bridgeGrad.addColorStop(1, 'rgba(20, 21, 23, 0)');
+            } else {
+                bridgeGrad.addColorStop(0, 'rgba(35, 33, 30, 0.11)');
+                bridgeGrad.addColorStop(1, 'rgba(246, 245, 242, 0)');
+            }
+            ctx.fillStyle = bridgeGrad;
+            ctx.beginPath();
+            ctx.ellipse(metrics.centerX, metrics.centerY + metrics.eyeHeight * 0.4, metrics.eyeWidth * 0.35, metrics.eyeHeight * 1.15, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            drawSingleEye(ctx, metrics, true, AppState);
+            drawSingleEye(ctx, metrics, false, AppState);
+
+            AppState.tears.forEach(tear => tear.draw(ctx, isDark));
+
+            requestAnimationFrame(renderLoop);
+        }
+
+        /**
+         * ============================================================================
+         * نظام المؤقت الدقيق والإيقاف المؤقت
+         * ============================================================================
+         */
+        function formatTime(totalSeconds) {
+            const hrs = Math.floor(totalSeconds / 3600);
+            const mins = Math.floor((totalSeconds % 3600) / 60);
+            const secs = totalSeconds % 60;
+            return [
+                String(hrs).padStart(2, '0'),
+                String(mins).padStart(2, '0'),
+                String(secs).padStart(2, '0')
+            ].join(':');
+        }
+
+        function updateTimerTick() {
+            if (!AppState.isRunning || AppState.isPaused) return;
+
+            const nowMs = Date.now();
+            const activeMs = (nowMs - AppState.startTimeMs) - AppState.pausedAccumulatedMs;
+            AppState.elapsedSeconds = Math.max(0, Math.floor(activeMs / 1000));
+            UI.timerDisplay.textContent = formatTime(AppState.elapsedSeconds);
+
+            // إكمال ساعة كاملة (3600 ثانية)
+            if (AppState.elapsedSeconds >= ONE_HOUR_SECONDS) {
+                UI.goalBadge.classList.remove('hidden');
+                if (AppState.targetEmotionalLevel > 0) {
+                    AppState.targetEmotionalLevel = 0;
+                    hideEmotionalMessage();
+                }
+            }
+
+            // تحديث التلميح الفرعي أثناء فترة الانتظار الـ 5 دقائق بعد المحاولة الأولى
+            if (AppState.exitAttempts === 1 && AppState.elapsedSeconds < ONE_HOUR_SECONDS) {
+                const passedSinceAttempt = AppState.elapsedSeconds - AppState.firstAttemptTimestampSec;
+                const remainingWait = Math.max(0, FIVE_MINUTES_SECONDS - passedSinceAttempt);
+                if (remainingWait > 0) {
+                    const m = Math.floor(remainingWait / 60);
+                    const s = remainingWait % 60;
+                    UI.subHintText.textContent = `متبقي ${m}:${String(s).padStart(2, '0')} قبل السماح بالمحاولة مجدداً`;
+                    UI.subHintText.classList.remove('hidden');
+                } else {
+                    UI.subHintText.classList.add('hidden');
+                }
+            }
+        }
+
+        function togglePauseSession() {
+            if (!AppState.isRunning) return;
+
+            if (!AppState.isPaused) {
+                // إيقاف المؤقت مؤقتاً
+                AppState.isPaused = true;
+                AppState.pauseStartedAtMs = Date.now();
+                UI.pauseBtnText.textContent = 'استئناف الجلسة';
+                UI.pauseIcon.classList.add('hidden');
+                UI.playIcon.classList.remove('hidden');
+                UI.pausedBadge.classList.remove('hidden');
+            } else {
+                // استئناف المؤقت من نفس اللحظة بدقة
+                if (AppState.pauseStartedAtMs !== null) {
+                    AppState.pausedAccumulatedMs += (Date.now() - AppState.pauseStartedAtMs);
+                    AppState.pauseStartedAtMs = null;
+                }
+                AppState.isPaused = false;
+                UI.pauseBtnText.textContent = 'إيقاف مؤقت';
+                UI.playIcon.classList.add('hidden');
+                UI.pauseIcon.classList.remove('hidden');
+                UI.pausedBadge.classList.add('hidden');
+                updateTimerTick();
+            }
+        }
+
+        function showEmotionalMessage(mainText, subText = '') {
+            UI.emotionalText.textContent = mainText;
+            UI.emotionalText.classList.remove('hidden', 'emotional-message');
+            void UI.emotionalText.offsetWidth;
+            UI.emotionalText.classList.add('emotional-message');
+
+            if (subText) {
+                UI.subHintText.textContent = subText;
+                UI.subHintText.classList.remove('hidden');
+            } else {
+                UI.subHintText.classList.add('hidden');
+            }
+        }
+
+        function hideEmotionalMessage() {
+            UI.emotionalText.classList.add('hidden');
+            UI.subHintText.classList.add('hidden');
+        }
+
+        /**
+         * ============================================================================
+         * إدارة بدء الجلسة وسيناريو الخروج الدقيق
+         * ============================================================================
+         */
+        function startStudySession() {
+            AppState.isRunning = true;
+            AppState.isPaused = false;
+            AppState.startTimeMs = Date.now();
+            AppState.pausedAccumulatedMs = 0;
+            AppState.pauseStartedAtMs = null;
+            AppState.sessionStartDate = new Date();
+            AppState.elapsedSeconds = 0;
+            AppState.sessionRecorded = false;
+            AppState.exitAttempts = 0;
+            AppState.firstAttemptTimestampSec = null;
+            AppState.firstAttemptClickCount = 0;
+            AppState.emotionalLevel = 0;
+            AppState.targetEmotionalLevel = 0;
+            AppState.finalCryBoost = false;
+            AppState.fatigueLevel = 0;
+            AppState.wetnessLeft = 0;
+            AppState.wetnessRight = 0;
+            AppState.tears = [];
+            AppState.nextBlinkTime = performance.now() + 2500;
+            AppState.nextGazeShiftTime = performance.now() + 4000;
+
+            UI.timerDisplay.textContent = '00:00:00';
+            UI.goalBadge.classList.add('hidden');
+            UI.pausedBadge.classList.add('hidden');
+            UI.pauseBtnText.textContent = 'إيقاف مؤقت';
+            UI.playIcon.classList.add('hidden');
+            UI.pauseIcon.classList.remove('hidden');
+            UI.openSelfNoteBtn.classList.add('hidden');
+            hideEmotionalMessage();
+
+            UI.startScreen.classList.replace('visible-screen', 'hidden-screen');
+            UI.studyScreen.classList.replace('hidden-screen', 'visible-screen');
+            UI.summaryOverlay.classList.replace('visible-screen', 'hidden-screen');
+            UI.confirmExitModal.classList.replace('visible-screen', 'hidden-screen');
+            UI.selfNoteReminderModal.classList.replace('visible-screen', 'hidden-screen');
+
+            resizeCanvas();
+
+            if (AppState.timerInterval) clearInterval(AppState.timerInterval);
+            AppState.timerInterval = setInterval(updateTimerTick, 250);
+        }
+
+        /**
+         * الحصول على العبارة التحفيزية التالية في حلقة دائرية لا تنتهي من 1 إلى 50
+         */
+        function getNextMotivationalQuote() {
+            // الضغط رقم 1: «عالأقل كمل الصفحة دي»
+            // الضغط رقم 2: العبارة التحفيزية رقم 1 (index 0)
+            // ...
+            // الضغط رقم 51: العبارة التحفيزية رقم 50 (index 49)
+            // الضغط رقم 52: تعود للعبارة رقم 1 (index 0) وهكذا
+            const quoteIndex = (AppState.firstAttemptClickCount - 2) % MOTIVATIONAL_QUOTES.length;
+            return `«${MOTIVATIONAL_QUOTES[quoteIndex]}»`;
+        }
+
+        /**
+         * إظهار نافذة التأكيد النهائية بعد البكاء («اذهب واستمتع وضيّع وقتك 💔»)
+         */
+        function openConfirmExitDialog() {
+            UI.confirmExitModal.classList.replace('hidden-screen', 'visible-screen');
+        }
+
+        function handleExitAttempt() {
+            if (!AppState.isRunning) return;
+
+            const elapsed = AppState.elapsedSeconds;
+
+            // إكمال ساعة كاملة (60 دقيقة فأكثر) -> خروج مباشر
+            if (elapsed >= ONE_HOUR_SECONDS) {
+                finishSession(true);
+                return;
+            }
+
+            // المحاولة الأولى للخروج قبل مرور ساعة
+            if (AppState.exitAttempts === 0) {
+                AppState.exitAttempts = 1;
+                AppState.firstAttemptTimestampSec = elapsed;
+                AppState.firstAttemptClickCount = 1;
+                AppState.targetEmotionalLevel = 1;
+                AppState.lastTearSpawnTime = 0;
+
+                const metrics = getEyeMetrics();
+                AppState.tears.push(new RealisticTear(true, metrics, 1));
+
+                showEmotionalMessage('«عالأقل كمل الصفحة دي»');
+                updateTimerTick();
+                return;
+            }
+
+            // المحاولة الثانية وما بعدها أثناء أو بعد فترة الـ 5 دقائق
+            if (AppState.exitAttempts >= 1) {
+                const elapsedSinceFirstAttempt = elapsed - AppState.firstAttemptTimestampSec;
+
+                // لا يزال ضمن فترة الـ 5 دقائق: في كل ضغطة تتغير العبارة التحفيزية من الـ 50 عبارة وتدور للأبد
+                if (elapsedSinceFirstAttempt < FIVE_MINUTES_SECONDS) {
+                    AppState.firstAttemptClickCount += 1;
+                    const remaining = FIVE_MINUTES_SECONDS - elapsedSinceFirstAttempt;
+                    const m = Math.floor(remaining / 60);
+                    const s = remaining % 60;
+
+                    const nextQuote = getNextMotivationalQuote();
+                    showEmotionalMessage(
+                        nextQuote,
+                        `تبقّى ${m}:${String(s).padStart(2, '0')} لإتمام الدقائق الخمس`
+                    );
+
+                    if (AppState.tears.length < 4) {
+                        AppState.tears.push(new RealisticTear(Math.random() > 0.5, getEyeMetrics(), 1.2));
+                    }
+                    return;
+                }
+
+                // مرّت الخمس دقائق وما زال قبل إكمال الساعة -> انهيار الدموع
+                AppState.exitAttempts = 2;
+                AppState.targetEmotionalLevel = 2;
+
+                if (AppState.tears.length < 8) {
+                    const metrics = getEyeMetrics();
+                    for (let i = 0; i < 4; i++) {
+                        AppState.tears.push(new RealisticTear(true, metrics, 2, i));
+                        AppState.tears.push(new RealisticTear(false, metrics, 2, (i + 1) % 5));
+                    }
+                }
+
+                // إذا كان المستخدم قد كتب رسالة لنفسه قبل بدء الجلسة، تظهر له أولاً!
+                if (AppState.selfNote && AppState.selfNote.length > 0) {
+                    UI.selfNoteDisplayText.textContent = `«${AppState.selfNote}»`;
+                    UI.selfNoteReminderModal.classList.replace('hidden-screen', 'visible-screen');
+                } else {
+                    showEmotionalMessage('«ودّع أحلامك»');
+                    openConfirmExitDialog();
+                }
+            }
+        }
+
+        // متابعة الخروج بعد قراءة رسالة النفس -> إظهار عبارتي «ودّع أحلامك» و«اذهب واستمتع وضيّع وقتك 💔»
+        function proceedFromSelfNoteToExitConfirm() {
+            UI.selfNoteReminderModal.classList.replace('visible-screen', 'hidden-screen');
+            showEmotionalMessage('«ودّع أحلامك»');
+            openConfirmExitDialog();
+        }
+
+        function handleStayFromSelfNote() {
+            UI.selfNoteReminderModal.classList.replace('visible-screen', 'hidden-screen');
+        }
+
+        function handleResumeStudy() {
+            UI.confirmExitModal.classList.replace('visible-screen', 'hidden-screen');
+        }
+
+        function handleConfirmEndStudy() {
+            UI.confirmExitModal.classList.replace('visible-screen', 'hidden-screen');
+
+            // تأكيد إظهار عبارتي «ودّع أحلامك» و«اذهب واستمتع وضيّع وقتك 💔» أثناء الانهمار الأخير للدموع
+            showEmotionalMessage('«ودّع أحلامك»', 'اذهب واستمتع وضيّع وقتك 💔');
+
+            // تفعيل انهمار الدموع الكثيف كاستجابة أخيرة قبل إنهاء الجلسة
+            AppState.finalCryBoost = true;
+            AppState.targetEmotionalLevel = 2;
+            const metrics = getEyeMetrics();
+            for (let i = 0; i < 5; i++) {
+                AppState.tears.push(new RealisticTear(true, metrics, 2, i));
+                AppState.tears.push(new RealisticTear(false, metrics, 2, i));
+            }
+
+            // إيقاف المؤقت بدقة وحفظ الجلسة مرة واحدة
+            if (AppState.isPaused && AppState.pauseStartedAtMs !== null) {
+                AppState.pausedAccumulatedMs += (Date.now() - AppState.pauseStartedAtMs);
+            }
+            AppState.isRunning = false;
+            AppState.isPaused = false;
+            if (AppState.timerInterval) clearInterval(AppState.timerInterval);
+            saveSessionRecord(AppState.elapsedSeconds, false);
+
+            setTimeout(() => {
+                finishSession(false, true);
+            }, 1450);
+        }
+
+        function finishSession(completedFullHour, alreadySaved = false) {
+            AppState.isRunning = false;
+            AppState.isPaused = false;
+            if (AppState.timerInterval) clearInterval(AppState.timerInterval);
+
+            if (!alreadySaved) {
+                saveSessionRecord(AppState.elapsedSeconds, completedFullHour);
+            }
+
+            const finalTimeStr = formatTime(AppState.elapsedSeconds);
+            if (completedFullHour) {
+                UI.summaryTitle.textContent = 'أتممت ساعة كاملة من التركيز';
+            } else {
+                UI.summaryTitle.textContent = '«ودّع أحلامك» — اذهب واستمتع وضيّع وقتك 💔';
+            }
+
+            UI.summaryDuration.textContent = `مدة الجلسة: ${finalTimeStr}`;
+            UI.summaryOverlay.classList.replace('hidden-screen', 'visible-screen');
+        }
+
+        function returnToStartScreen() {
+            AppState.tears = [];
+            AppState.targetEmotionalLevel = 0;
+            AppState.emotionalLevel = 0;
+            AppState.finalCryBoost = false;
+            AppState.fatigueLevel = 0;
+            hideEmotionalMessage();
+
+            UI.openSelfNoteBtn.classList.remove('hidden');
+            UI.summaryOverlay.classList.replace('visible-screen', 'hidden-screen');
+            UI.studyScreen.classList.replace('visible-screen', 'hidden-screen');
+            UI.startScreen.classList.replace('hidden-screen', 'visible-screen');
+            renderLastSessionNote();
+        }
+
+        /**
+         * ============================================================================
+         * سجل جلسات المذاكرة (يحفظ التاريخ، وقت البداية، المدة الفعلية، والحالة)
+         * ============================================================================
+         */
+        let sessionHistory = [];
+
+        function loadSessionHistory() {
+            try {
+                const raw = localStorage.getItem(STORAGE_HISTORY_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) {
+                        sessionHistory = parsed;
+                    }
+                }
+            } catch (e) {
+                sessionHistory = [];
+            }
+        }
+
+        function saveSessionRecord(durationSec, completed) {
+            if (AppState.sessionRecorded) return;
+            AppState.sessionRecorded = true;
+
+            const startObj = AppState.sessionStartDate || new Date();
+            const dateStr = startObj.toLocaleDateString('ar-EG', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
+            });
+            const startTimeStr = startObj.toLocaleTimeString('ar-EG', {
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
+            const record = {
+                id: Date.now(),
+                date: dateStr,
+                startTime: startTimeStr,
+                durationSec: durationSec,
+                completed: completed
+            };
+
+            sessionHistory.unshift(record);
+            if (sessionHistory.length > 50) {
+                sessionHistory = sessionHistory.slice(0, 50);
+            }
+
+            try {
+                localStorage.setItem(STORAGE_HISTORY_KEY, JSON.stringify(sessionHistory));
+            } catch (e) {}
+        }
+
+        function renderLastSessionNote() {
+            if (sessionHistory.length === 0) return;
+            const last = sessionHistory[0];
+            const statusText = last.completed ? 'مكتملة' : 'منتهية مبكراً';
+            UI.lastSessionNote.textContent = `آخر جلسة: ${formatTime(last.durationSec)} (${statusText})`;
+            UI.lastSessionNote.style.opacity = '1';
+        }
+
+        function openHistoryModal() {
+            renderHistoryList();
+            UI.historyModal.classList.replace('hidden-screen', 'visible-screen');
+        }
+
+        function closeHistoryModal() {
+            UI.historyModal.classList.replace('visible-screen', 'hidden-screen');
+        }
+
+        function renderHistoryList() {
+            if (sessionHistory.length === 0) {
+                UI.historyList.innerHTML = `
+                    <div class="py-10 text-center text-sm" style="color: var(--text-muted);">
+                        لا توجد جلسات مسجّلة حتى الآن. ابدأ أول جلسة تركيز لك!
+                    </div>
+                `;
+                return;
+            }
+
+            UI.historyList.innerHTML = sessionHistory.map(item => {
+                const statusLabel = item.completed ? 'مكتملة' : 'منتهية مبكراً';
+                const statusBadgeStyle = item.completed
+                    ? 'background: rgba(52, 130, 88, 0.14); color: #3a8f62; border: 1px solid rgba(52, 130, 88, 0.25);'
+                    : 'background: rgba(175, 95, 95, 0.14); color: #b56565; border: 1px solid rgba(175, 95, 95, 0.25);';
+
+                return `
+                    <div class="rounded-2xl p-3.5 flex items-center justify-between gap-3" style="background: var(--surface-glass); border: 1px solid var(--border-subtle);">
+                        <div class="text-right">
+                            <div class="text-xs sm:text-sm font-medium" style="color: var(--text-primary);">
+                                ${item.date} — <span style="color: var(--text-secondary);">بدأ ${item.startTime}</span>
+                            </div>
+                            <div class="text-xs mt-1" style="color: var(--text-muted);" dir="ltr">
+                                المدة الفعلية: <span class="font-medium" style="color: var(--text-primary);">${formatTime(item.durationSec)}</span>
+                            </div>
+                        </div>
+                        <span class="text-[11px] px-2.5 py-1 rounded-full whitespace-nowrap font-medium" style="${statusBadgeStyle}">
+                            ${statusLabel}
+                        </span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ربط الأحداث
+        UI.startBtn.addEventListener('click', startStudySession);
+        UI.pauseBtn.addEventListener('click', togglePauseSession);
+        UI.exitBtn.addEventListener('click', handleExitAttempt);
+        UI.resumeStudyBtn.addEventListener('click', handleResumeStudy);
+        UI.confirmEndBtn.addEventListener('click', handleConfirmEndStudy);
+        UI.returnHomeBtn.addEventListener('click', returnToStartScreen);
+        UI.themeToggleBtn.addEventListener('click', toggleTheme);
+
+        // أحداث رسالة النفس
+        UI.openSelfNoteBtn.addEventListener('click', openSelfNoteModal);
+        UI.saveSelfNoteBtn.addEventListener('click', saveSelfNote);
+        UI.closeSelfNoteBtn.addEventListener('click', closeSelfNoteModal);
+        UI.noteStayBtn.addEventListener('click', handleStayFromSelfNote);
+        UI.noteProceedExitBtn.addEventListener('click', proceedFromSelfNoteToExitConfirm);
+
+        // أحداث سجل الجلسات
+        UI.openHistoryBtn.addEventListener('click', openHistoryModal);
+        UI.closeHistoryBtn.addEventListener('click', closeHistoryModal);
+
+        // إغلاق النوافذ عند النقر خارج البطاقة
+        UI.historyModal.addEventListener('click', (e) => {
+            if (e.target === UI.historyModal) closeHistoryModal();
+        });
+        UI.confirmExitModal.addEventListener('click', (e) => {
+            if (e.target === UI.confirmExitModal) handleResumeStudy();
+        });
+        UI.selfNoteModal.addEventListener('click', (e) => {
+            if (e.target === UI.selfNoteModal) closeSelfNoteModal();
+        });
+
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+        });
+
+        // تهيئة التطبيق عند التحميل
+        window.addEventListener('load', () => {
+            initSavedTheme();
+            initSavedSelfNote();
+            loadSessionHistory();
+            renderLastSessionNote();
+            initProceduralArtDetails();
+            resizeCanvas();
+            requestAnimationFrame(renderLoop);
+        });
+    </script>
+</body>
+</html>
