@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>البيان | الموسوعة التفاعلية الشاملة للنحو والبلاغة</title>
+    <!-- خطوط عربية احترافية: Cairo للواجهة و Amiri للشواهد والنصوص الأدبية -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                        serif: ['Amiri', 'serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        },
+                        gold: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* تخصيص شريط التمرير */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(99, 102, 241, 0.3);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(99, 102, 241, 0.6);
+        }
+
+        /* تأثير البطاقات القلابة 3D Flip Cards */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+
+        /* خطوط الخريطة الذهنية */
+        .mindmap-node {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        .mindmap-node:hover {
+            transform: translateY(-2px);
+        }
+
+        /* تأثير الزجاج */
+        .glass {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .dark .glass {
+            background: rgba(15, 23, 42, 0.85);
+        }
+
+        /* تنسيق الشواهد الشعرية والقرآنية */
+        .poetry-verse {
+            font-family: 'Amiri', serif;
+            font-size: 1.35rem;
+            line-height: 2.2;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans transition-colors duration-300 overflow-x-hidden">
+
+    <!-- الشريط العلوي الثابت (Navbar) -->
+    <header class="fixed top-0 inset-x-0 h-16 glass border-b border-slate-200 dark:border-slate-800 z-40 px-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <button id="sidebarToggle" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-primary-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition lg:hidden">
+                <i class="fas fa-bars text-lg"></i>
+            </button>
+            <div class="flex items-center gap-2.5 cursor-pointer" onclick="showDashboard()">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-600 to-indigo-800 flex items-center justify-center text-white shadow-lg shadow-primary-500/30">
+                    <i class="fas fa-feather-pointed text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-lg leading-tight bg-gradient-to-l from-primary-600 to-amber-500 bg-clip-text text-transparent">موسوعة البيان</h1>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">النحو والبلاغة الشاملة</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- أدوات التحكم السريعة -->
+        <div class="flex items-center gap-2 sm:gap-3">
+            <!-- زر الامتحان الشامل 100 سؤال -->
+            <button onclick="openComprehensiveExam()" class="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-xl bg-gradient-to-l from-amber-500 to-orange-600 text-white font-bold text-xs sm:text-sm shadow-md shadow-amber-500/20 hover:opacity-95 transition">
+                <i class="fas fa-award"></i>
+                <span class="hidden sm:inline">الامتحان الشامل (100 سؤال)</span>
+                <span class="sm:hidden">الشامل</span>
+            </button>
+
+            <!-- تكبير وتصغير الخط -->
+            <div class="hidden md:flex items-center bg-slate-100 dark:bg-slate-800 rounded-xl p-1">
+                <button onclick="changeFontSize(-1)" title="تصغير الخط" class="px-2.5 py-1 text-xs font-bold rounded-lg hover:bg-white dark:hover:bg-slate-700 transition">أ-</button>
+                <button onclick="changeFontSize(1)" title="تكبير الخط" class="px-2.5 py-1 text-xs font-bold rounded-lg hover:bg-white dark:hover:bg-slate-700 transition">أ+</button>
+            </div>
+
+            <!-- زر الوضع الليلي -->
+            <button id="themeToggle" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-amber-400 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="تبديل المظهر">
+                <i class="fas fa-moon dark:hidden"></i>
+                <i class="fas fa-sun hidden dark:inline"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- الحاوية الرئيسية -->
+    <div class="pt-16 flex min-h-screen">
+
+        <!-- الشريط الجانبي للتنقل بين جميع الدروس (Sidebar) -->
+        <aside id="sidebar" class="fixed lg:sticky top-16 right-0 h-[calc(100vh-4rem)] w-80 bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 z-30 transform translate-x-full lg:translate-x-0 transition-transform duration-300 flex flex-col">
+            
+            <!-- مربع البحث والفلترة -->
+            <div class="p-4 border-b border-slate-200 dark:border-slate-800 space-y-3">
+                <div class="relative">
+                    <input type="text" id="lessonSearch" placeholder="ابحث في 112 درس نحو وبلاغة..." class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-primary-500 focus:bg-white dark:focus:bg-slate-950 text-sm outline-none transition">
+                    <i class="fas fa-search absolute left-3 top-3.5 text-slate-400 text-sm"></i>
+                </div>
+                
+                <!-- أزرار تصفية القسم -->
+                <div class="grid grid-cols-3 gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs font-bold">
+                    <button onclick="filterCategory('all')" id="cat-all" class="py-1.5 rounded-lg bg-white dark:bg-slate-700 text-primary-600 dark:text-white shadow-sm transition">الكل (112)</button>
+                    <button onclick="filterCategory('nahw')" id="cat-nahw" class="py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 transition">النحو (79)</button>
+                    <button onclick="filterCategory('balagha')" id="cat-balagha" class="py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 transition">البلاغة (33)</button>
+                </div>
+            </div>
+
+            <!-- قائمة الدروس القابلة للتمرير -->
+            <div id="lessonsListContainer" class="flex-1 overflow-y-auto p-3 space-y-4">
+                <!-- يتم حقن الدروس هنا ديناميكياً -->
+            </div>
+
+            <!-- شريط التقدم السفلي في القائمة الجانبية -->
+            <div class="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/50">
+                <div class="flex justify-between text-xs font-bold mb-1.5">
+                    <span class="text-slate-500">نسبة الإنجاز الكلية</span>
+                    <span id="overallProgressText" class="text-primary-600 dark:text-primary-400">0%</span>
+                </div>
+                <div class="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                    <div id="overallProgressBar" class="h-full bg-gradient-to-l from-primary-600 to-indigo-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- خلفية معتمة للهاتف عند فتح القائمة -->
+        <div id="sidebarOverlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-950/50 z-20 hidden lg:hidden backdrop-blur-xs"></div>
+
+        <!-- منطقة المحتوى الرئيسي -->
+        <main id="mainContent" class="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full">
+            <!-- يتم عرض لوحة البداية أو الدرس المختار أو الامتحان الشامل هنا -->
+        </main>
+    </div>
+
+    <!-- نظام الإشعارات المخصص (بديل alert) -->
+    <div id="toastContainer" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2"></div>
+
+    <script>
+        /* =========================================================================
+           1. قاعدة البيانات الشاملة للدروس (النحو الكامل + البلاغة الكاملة)
+           ========================================================================= */
+        const CURRICULUM_INDEX = [
+            // ================= أولاً: النحو (79 درساً شاملاً) =================
+            { id: 'n1', cat: 'nahw', group: 'أساسيات الكلمة والجملة', title: 'أقسام الكلمة (اسم، فعل، حرف)', ready: true },
+            { id: 'n2', cat: 'nahw', group: 'أساسيات الكلمة والجملة', title: 'علامات الاسم وعلامات الفعل', ready: true },
+            { id: 'n3', cat: 'nahw', group: 'أساسيات الكلمة والجملة', title: 'المفرد والمثنى والجمع', ready: true },
+            { id: 'n4', cat: 'nahw', group: 'أساسيات الكلمة والجملة', title: 'أنواع الجموع وإعرابها', ready: true },
+            { id: 'n5', cat: 'nahw', group: 'الأسماء والمعارف', title: 'الأسماء الخمسة وإعرابها', ready: true },
+            { id: 'n6', cat: 'nahw', group: 'الأسماء والمعارف', title: 'الضمائر البارزة والمستترة', ready: false },
+            { id: 'n7', cat: 'nahw', group: 'الأسماء والمعارف', title: 'ضمائر الرفع والنصب والجر المتصلة', ready: false },
+            { id: 'n8', cat: 'nahw', group: 'الأسماء والمعارف', title: 'المعرفة والنكرة', ready: false },
+            { id: 'n9', cat: 'nahw', group: 'الأسماء والمعارف', title: 'أنواع المعارف السبعة', ready: false },
+            { id: 'n10', cat: 'nahw', group: 'الأسماء والمعارف', title: 'أسماء الإشارة وإعرابها', ready: false },
+            { id: 'n11', cat: 'nahw', group: 'الأسماء والمعارف', title: 'الأسماء الموصولة وإعرابها', ready: false },
+            { id: 'n12', cat: 'nahw', group: 'الجملة الاسمية ونواسخها', title: 'الجملة الاسمية (المبتدأ والخبر)', ready: true },
+            { id: 'n13', cat: 'nahw', group: 'الجملة الاسمية ونواسخها', title: 'أنواع الخبر (مفرد، جملة، شبه جملة)', ready: false },
+            { id: 'n14', cat: 'nahw', group: 'الجملة الاسمية ونواسخها', title: 'تقديم الخبر على المبتدأ جوازًا ووجوبًا', ready: false },
+            { id: 'n15', cat: 'nahw', group: 'الجملة الاسمية ونواسخها', title: 'حذف المبتدأ وحذف الخبر وجوبًا وجوازًا', ready: false },
+            { id: 'n16', cat: 'nahw', group: 'الجملة الاسمية ونواسخها', title: 'كان وأخواتها (الناقصة والتامة)', ready: false },
+            { id: 'n17', cat: 'nahw', group: 'الجملة الاسمية ونواسخها', title: 'كاد وأخواتها (أفعال المقاربة والرجاء والشروع)', ready: false },
+            { id: 'n18', cat: 'nahw', group: 'الجملة الاسمية ونواسخها', title: 'إن وأخواتها (الحروف الناسخة)', ready: false },
+            { id: 'n19', cat: 'nahw', group: 'الجملة الاسمية ونواسخها', title: 'لا النافية للجنس وشروط عملها وأحوال اسمها', ready: false },
+            { id: 'n20', cat: 'nahw', group: 'الجملة الاسمية ونواسخها', title: 'ظن وأخواتها (أفعال القلوب والتحويل)', ready: false },
+            { id: 'n21', cat: 'nahw', group: 'الجملة الفعلية وأركانها', title: 'الجملة الفعلية (الفعل والفاعل)', ready: false },
+            { id: 'n22', cat: 'nahw', group: 'الجملة الفعلية وأركانها', title: 'أنواع الفاعل وصوره', ready: false },
+            { id: 'n23', cat: 'nahw', group: 'الجملة الفعلية وأركانها', title: 'تقديم المفعول به على الفاعل جوازًا ووجوبًا', ready: false },
+            { id: 'n24', cat: 'nahw', group: 'الجملة الفعلية وأركانها', title: 'نائب الفاعل وأحكامه', ready: false },
+            { id: 'n25', cat: 'nahw', group: 'الجملة الفعلية وأركانها', title: 'أفعال تلازم البناء للمجهول لفظًا وما بعدها فاعل', ready: false },
+            { id: 'n26', cat: 'nahw', group: 'الجملة الفعلية وأركانها', title: 'الفعل اللازم والفعل المتعدي', ready: false },
+            { id: 'n27', cat: 'nahw', group: 'إعراب الأفعال وبناؤها', title: 'بناء الفعل الماضي', ready: false },
+            { id: 'n28', cat: 'nahw', group: 'إعراب الأفعال وبناؤها', title: 'بناء الفعل الأمر', ready: false },
+            { id: 'n29', cat: 'nahw', group: 'إعراب الأفعال وبناؤها', title: 'بناء الفعل المضارع (نون النسوة ونون التوكيد)', ready: false },
+            { id: 'n30', cat: 'nahw', group: 'إعراب الأفعال وبناؤها', title: 'رفع الفعل المضارع', ready: false },
+            { id: 'n31', cat: 'nahw', group: 'إعراب الأفعال وبناؤها', title: 'نصب الفعل المضارع وأدوات النصب', ready: false },
+            { id: 'n32', cat: 'nahw', group: 'إعراب الأفعال وبناؤها', title: 'جزم الفعل المضارع وأدوات الجزم وأسلوب الشرط', ready: false },
+            { id: 'n33', cat: 'nahw', group: 'إعراب الأفعال وبناؤها', title: 'اقتران جواب الشرط بالفاء', ready: false },
+            { id: 'n34', cat: 'nahw', group: 'إعراب الأفعال وبناؤها', title: 'جزم المضارع في جواب الطلب', ready: false },
+            { id: 'n35', cat: 'nahw', group: 'إعراب الأفعال وبناؤها', title: 'الأفعال الخمسة وإعرابها', ready: false },
+            { id: 'n36', cat: 'nahw', group: 'المنصوبات والمفاعيل', title: 'المفعول به', ready: false },
+            { id: 'n37', cat: 'nahw', group: 'المنصوبات والمفاعيل', title: 'المفعول المطلق وأنواعه', ready: false },
+            { id: 'n38', cat: 'nahw', group: 'المنصوبات والمفاعيل', title: 'نائب المفعول المطلق', ready: false },
+            { id: 'n39', cat: 'nahw', group: 'المنصوبات والمفاعيل', title: 'المفعول لأجله', ready: false },
+            { id: 'n40', cat: 'nahw', group: 'المنصوبات والمفاعيل', title: 'المفعول معه', ready: false },
+            { id: 'n41', cat: 'nahw', group: 'المنصوبات والمفاعيل', title: 'الظرف (ظرف الزمان وظرف المكان)', ready: false },
+            { id: 'n42', cat: 'nahw', group: 'المنصوبات والمفاعيل', title: 'الحال وأنواعها وصاحب الحال', ready: false },
+            { id: 'n43', cat: 'nahw', group: 'المنصوبات والمفاعيل', title: 'التمييز وأنواعه (الملفوظ والملحوظ)', ready: false },
+            { id: 'n44', cat: 'nahw', group: 'المنصوبات والمفاعيل', title: 'تمييز العدد وحالات العدد', ready: false },
+            { id: 'n45', cat: 'nahw', group: 'المنصوبات والمفاعيل', title: 'كنايات العدد (كم، كذا، كأين، بضع، نيف)', ready: false },
+            { id: 'n46', cat: 'nahw', group: 'الأساليب النحوية', title: 'المنادى وأنواعه', ready: false },
+            { id: 'n47', cat: 'nahw', group: 'الأساليب النحوية', title: 'نداء ما فيه أل ونداء لفظ الجلالة (اللهم)', ready: false },
+            { id: 'n48', cat: 'nahw', group: 'الأساليب النحوية', title: 'أسلوب الاستثناء وأدواته', ready: false },
+            { id: 'n49', cat: 'nahw', group: 'الأساليب النحوية', title: 'أسلوب التعجب وصيغتاه وشروطهما', ready: false },
+            { id: 'n50', cat: 'nahw', group: 'الأساليب النحوية', title: 'أسلوب المدح والذم (نعم وبئس، حبذا ولا حبذا)', ready: false },
+            { id: 'n51', cat: 'nahw', group: 'الأساليب النحوية', title: 'أسلوب الاختصاص', ready: false },
+            { id: 'n52', cat: 'nahw', group: 'الأساليب النحوية', title: 'أسلوب التحذير والإغراء', ready: false },
+            { id: 'n53', cat: 'nahw', group: 'الأساليب النحوية', title: 'أسلوب القسم وجوابه', ready: false },
+            { id: 'n54', cat: 'nahw', group: 'الأساليب النحوية', title: 'أسلوب النداء وأغراضه', ready: false },
+            { id: 'n55', cat: 'nahw', group: 'التوابع والمجرورات', title: 'التوكيد (اللفظي والمعنوي وأدواته)', ready: false },
+            { id: 'n56', cat: 'nahw', group: 'التوابع والمجرورات', title: 'النعت وأنواعه وتعدد النعت وقطعه', ready: false },
+            { id: 'n57', cat: 'nahw', group: 'التوابع والمجرورات', title: 'العطف وحروف العطف ومعانيها', ready: false },
+            { id: 'n58', cat: 'nahw', group: 'التوابع والمجرورات', title: 'البدل وأنواعه (المطابق، البعض، الاشتمال)', ready: false },
+            { id: 'n59', cat: 'nahw', group: 'التوابع والمجرورات', title: 'الممنوع من الصرف وإعرابه', ready: false },
+            { id: 'n60', cat: 'nahw', group: 'التوابع والمجرورات', title: 'حروف الجر (الأصلية والزائدة وشبيهة الزائدة)', ready: false },
+            { id: 'n61', cat: 'nahw', group: 'التوابع والمجرورات', title: 'الإضافة وحكم المضاف والمضاف إليه', ready: false },
+            { id: 'n62', cat: 'nahw', group: 'المصادر والمشتقات', title: 'المصادر الصريحة (الثلاثية وغير الثلاثية)', ready: false },
+            { id: 'n63', cat: 'nahw', group: 'المصادر والمشتقات', title: 'المصدر الميمي والمصدر الصناعي', ready: false },
+            { id: 'n64', cat: 'nahw', group: 'المصادر والمشتقات', title: 'المصدر المؤول ومواقعه الإعرابية', ready: false },
+            { id: 'n65', cat: 'nahw', group: 'المصادر والمشتقات', title: 'اسم المرة واسم الهيئة', ready: false },
+            { id: 'n66', cat: 'nahw', group: 'المصادر والمشتقات', title: 'اسم الفاعل وصياغته وعمله', ready: false },
+            { id: 'n67', cat: 'nahw', group: 'المصادر والمشتقات', title: 'صيغ المبالغة وأوزانها وعملها', ready: false },
+            { id: 'n68', cat: 'nahw', group: 'المصادر والمشتقات', title: 'اسم المفعول وصياغته وعمله', ready: false },
+            { id: 'n69', cat: 'nahw', group: 'المصادر والمشتقات', title: 'اسم التفضيل وشروطه وحالاته وحكمه', ready: false },
+            { id: 'n70', cat: 'nahw', group: 'المصادر والمشتقات', title: 'اسما الزمان والمكان وصياغتهما', ready: false },
+            { id: 'n71', cat: 'nahw', group: 'المصادر والمشتقات', title: 'اسم الآلة وأوزانه والصفة المشبهة', ready: false },
+            { id: 'n72', cat: 'nahw', group: 'الأسماء الخاصة والإملاء', title: 'الاسم المقصور (تثنيته وجمعه وإعرابه)', ready: false },
+            { id: 'n73', cat: 'nahw', group: 'الأسماء الخاصة والإملاء', title: 'الاسم المنقوص (تثنيته وجمعه وإعرابه)', ready: false },
+            { id: 'n74', cat: 'nahw', group: 'الأسماء الخاصة والإملاء', title: 'الاسم الممدود (تثنيته وجمعه وإعرابه)', ready: false },
+            { id: 'n75', cat: 'nahw', group: 'الأسماء الخاصة والإملاء', title: 'همزة القطع وألف الوصل', ready: false },
+            { id: 'n76', cat: 'nahw', group: 'الأسماء الخاصة والإملاء', title: 'الهمزة المتوسطة والهمزة المتطرفة', ready: false },
+            { id: 'n77', cat: 'nahw', group: 'الأسماء الخاصة والإملاء', title: 'الألف اللينة وعلامات الترقيم', ready: false },
+            { id: 'n78', cat: 'nahw', group: 'الجمل والأدوات', title: 'الجمل التي لها محل والتي ليس لها محل من الإعراب', ready: false },
+            { id: 'n79', cat: 'nahw', group: 'الجمل والأدوات', title: 'أنواع (ما، لا، من، كم، لو، لولا، حتى، إذ، إذا، حيث)', ready: false },
+
+            // ================= ثانياً: البلاغة (33 درساً شاملاً) =================
+            { id: 'b1', cat: 'balagha', group: '1. علم البيان', title: 'التعبير الحقيقي والتعبير المجازي', ready: true },
+            { id: 'b2', cat: 'balagha', group: '1. علم البيان', title: 'التشبيه وأركانه الأربعة', ready: true },
+            { id: 'b3', cat: 'balagha', group: '1. علم البيان', title: 'أنواع التشبيه المفرد (المفصل، المجمل، المؤكد، البليغ)', ready: false },
+            { id: 'b4', cat: 'balagha', group: '1. علم البيان', title: 'أنواع التشبيه المركب (التمثيلي، الضمني)', ready: false },
+            { id: 'b5', cat: 'balagha', group: '1. علم البيان', title: 'سر جمال التشبيه (التشخيص، التجسيم، التوضيح)', ready: false },
+            { id: 'b6', cat: 'balagha', group: '1. علم البيان', title: 'الاستعارة وأركانها', ready: false },
+            { id: 'b7', cat: 'balagha', group: '1. علم البيان', title: 'الاستعارة المكنية', ready: false },
+            { id: 'b8', cat: 'balagha', group: '1. علم البيان', title: 'الاستعارة التصريحية وسر جمال الاستعارة', ready: false },
+            { id: 'b9', cat: 'balagha', group: '1. علم البيان', title: 'الصورة المركبة والصورة الممتدة والصورة الكلية', ready: false },
+            { id: 'b10', cat: 'balagha', group: '1. علم البيان', title: 'الكناية وأنواعها وسر جمالها', ready: false },
+            { id: 'b11', cat: 'balagha', group: '1. علم البيان', title: 'المجاز المرسل وعلاقاته وسر جماله', ready: false },
+            { id: 'b12', cat: 'balagha', group: '2. علم البديع', title: 'الطباق (الإيجاب والسلب) وأثره', ready: false },
+            { id: 'b13', cat: 'balagha', group: '2. علم البديع', title: 'المقابلة وأثرها', ready: false },
+            { id: 'b14', cat: 'balagha', group: '2. علم البديع', title: 'الجناس (التام والناقص) وأثره', ready: false },
+            { id: 'b15', cat: 'balagha', group: '2. علم البديع', title: 'التورية وأثرها', ready: false },
+            { id: 'b16', cat: 'balagha', group: '2. علم البديع', title: 'السجع والازدواج في النثر وأثرهما', ready: false },
+            { id: 'b17', cat: 'balagha', group: '2. علم البديع', title: 'التصريع وحسن التقسيم في الشعر وأثرهما', ready: false },
+            { id: 'b18', cat: 'balagha', group: '2. علم البديع', title: 'الالتفات ومراعاة النظير وأثرهما', ready: false },
+            { id: 'b19', cat: 'balagha', group: '2. علم البديع', title: 'الاقتباس والتضمين', ready: false },
+            { id: 'b20', cat: 'balagha', group: '3. علم المعاني', title: 'الخبر والإنشاء', ready: false },
+            { id: 'b21', cat: 'balagha', group: '3. علم المعاني', title: 'الأساليب الخبرية (الابتدائي، الطلبي، الإنكاري) وأغراضها', ready: false },
+            { id: 'b22', cat: 'balagha', group: '3. علم المعاني', title: 'الأساليب الإنشائية الطلبية وأغراضها البلاغية', ready: false },
+            { id: 'b23', cat: 'balagha', group: '3. علم المعاني', title: 'الأساليب الإنشائية غير الطلبية وأغراضها البلاغية', ready: false },
+            { id: 'b24', cat: 'balagha', group: '3. علم المعاني', title: 'أسلوب القصر وطرائقه وأثره البلاغي', ready: false },
+            { id: 'b25', cat: 'balagha', group: '3. علم المعاني', title: 'الإيجاز (القصر والحذف) وأثره', ready: false },
+            { id: 'b26', cat: 'balagha', group: '3. علم المعاني', title: 'الإطناب وصوره وأثره', ready: false },
+            { id: 'b27', cat: 'balagha', group: '3. علم المعاني', title: 'التوكيد وأدواته البلاغية', ready: false },
+            { id: 'b28', cat: 'balagha', group: '4. التجربة الشعرية والوحدة الفنية', title: 'عناصر التجربة الشعرية (الوجدان، الفكر، الصور التعبيرية)', ready: false },
+            { id: 'b29', cat: 'balagha', group: '4. التجربة الشعرية والوحدة الفنية', title: 'الوحدة الفنية (وحدة الموضوع والجو النفسي وترابط الأفكار)', ready: false }
+        ];
+
+        /* =========================================================================
+           2. المحتوى التفصيلي للدروس (شرح كامل + خريطة ذهنية + 10 بطاقات + 25 MCQ + 10 مقالي)
+           ========================================================================= */
+        const LESSONS_DATA = {
+            'n1': {
+                title: 'أقسام الكلمة (اسم، فعل، حرف)',
+                subtitle: 'اللبنة الأولى في بناء الجملة العربية والتمييز الدقيق بين أنواع الكلمات',
+                explanation: `
+                    <div class="space-y-6">
+                        <div class="p-5 rounded-2xl bg-primary-50/70 dark:bg-primary-900/20 border border-primary-100 dark:border-primary-800/40">
+                            <h3 class="text-lg font-extrabold text-primary-700 dark:text-primary-300 mb-2"><i class="fas fa-lightbulb ml-2"></i>المفهوم الأساسي</h3>
+                            <p class="leading-relaxed">الكلام في اللغة العربية يتألف من وحدات صغرى تُسمى <strong>الكلمات</strong>، وقد استقرأ علماء النحو كلام العرب فوجدوا أن أي كلمة لا تخرج عن ثلاثة أقسام رئيسة: <strong>الاسم، والفعل، والحرف</strong>.</p>
+                        </div>
+
+                        <div class="grid md:grid-cols-3 gap-4">
+                            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+                                <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 flex items-center justify-center font-black mb-3">1</div>
+                                <h4 class="font-bold text-lg mb-2 text-emerald-700 dark:text-emerald-400">الاسم</h4>
+                                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-3">ما دلّ على معنى في نفسه <strong>غير مقترن بزمن</strong>. ويدل على إنسان، حيوان، نبات، جماد، مكان، زمان، صفة، أو معنى مجرد.</p>
+                                <div class="text-xs bg-slate-100 dark:bg-slate-800 p-2.5 rounded-xl font-semibold">أمثلة: محمد، أسد، شجرة، قلم، القاهرة، شجاعة، عدل.</div>
+                            </div>
+
+                            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+                                <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-600 flex items-center justify-center font-black mb-3">2</div>
+                                <h4 class="font-bold text-lg mb-2 text-amber-700 dark:text-amber-400">الفعل</h4>
+                                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-3">ما دلّ على حدث <strong>مقترن بزمن معين</strong>، وينقسم باعتبار زمنه إلى ثلاثة أنواع: ماضٍ، ومضارع، وأمر.</p>
+                                <div class="text-xs bg-slate-100 dark:bg-slate-800 p-2.5 rounded-xl font-semibold">أمثلة: كَتَبَ (ماضٍ)، يَكْتُبُ (مضارع)، اُكْتُبْ (أمر).</div>
+                            </div>
+
+                            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+                                <div class="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-900/40 text-rose-600 flex items-center justify-center font-black mb-3">3</div>
+                                <h4 class="font-bold text-lg mb-2 text-rose-700 dark:text-rose-400">الحرف</h4>
+                                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-3">كلمة <strong>لا يظهر معناها كاملاً إلا مع غيرها</strong> داخل الجملة، وجميع الحروف في العربية مبنية لا محل لها من الإعراب.</p>
+                                <div class="text-xs bg-slate-100 dark:bg-slate-800 p-2.5 rounded-xl font-semibold">أمثلة: في، إلى، هل، لم، لن، ثم، إنّ، ليت.</div>
+                            </div>
+                        </div>
+
+                        <div class="p-5 rounded-2xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                            <h4 class="font-bold text-base mb-3 text-slate-900 dark:text-white"><i class="fas fa-microscope text-primary-500 ml-2"></i>تفصيل أنواع الأفعال والحروف:</h4>
+                            <ul class="space-y-2.5 text-sm leading-relaxed">
+                                <li><span class="font-bold text-primary-600">• الفعل الماضي:</span> يدل على حدث وقع وانتهى قبل زمن التكلم (مثل: <em>انتصرَ، استخرجَ، قالَ</em>).</li>
+                                <li><span class="font-bold text-primary-600">• الفعل المضارع:</span> يدل على حدث يقع في الزمن الحاضر أو المستقبل، ويبدأ غالباً بأحد أحرف كلمة (أنيت) (مثل: <em>أقرأُ، نفهمُ، يجتهدُ، تكتبُ</em>).</li>
+                                <li><span class="font-bold text-primary-600">• فعل الأمر:</span> يدل على طلب وقوع الفعل في المستقبل بصيغة الأمر المباشر (مثل: <em>اقرأْ، اجتهدوا، استقمْ</em>).</li>
+                                <li><span class="font-bold text-rose-600">• الحروف المختصة وغير المختصة:</span> حروف تدخل على الأسماء فقط (حروف الجر، إن وأخواتها)، وحروف تدخل على الأفعال فقط (لم، لن، سين، سوف)، وحروف مشتركة (هل، الواو، ثم).</li>
+                            </ul>
+                        </div>
+
+                        <div class="p-5 rounded-2xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200/70 dark:border-amber-800/40">
+                            <h4 class="font-bold text-amber-800 dark:text-amber-300 mb-2"><i class="fas fa-exclamation-triangle ml-2"></i>تنبيهات نحوية دقيقة (أسرار الامتحانات):</h4>
+                            <ul class="space-y-2 text-sm">
+                                <li>1. كلمة <strong>(استخراج / انتصار / كتابة)</strong> هي <strong>أسماء (مصادر)</strong> وليست أفعالاً؛ لأنها تدل على الحدث مجرداً من الزمن وتقبل (ال) والتنوين.</li>
+                                <li>2. <strong>اسم الفعل</strong> مثل (هيهات، شتان، آمين، صهٍ، أفٍّ) هو كلمة تدل على معنى الفعل وتعمل عمله لكنها لا تقبل علاماته، وتصنف ضمن الأسماء في باب مستقل.</li>
+                                <li>3. كل الحروف <strong>مبنية دائماً</strong>، ولا تتأثر بالعوامل الداخلة عليها.</li>
+                            </ul>
+                        </div>
+                    </div>
+                `,
+                mindmap: {
+                    root: 'أقسام الكلمة العربية',
+                    branches: [
+                        {
+                            title: '1. الاسم (معنى بلا زمن)',
+                            color: 'emerald',
+                            items: ['إنسان / حيوان / نبات / جماد', 'مكان / زمان / صفة', 'مصدر (حدث مجرد من الزمن)', 'حكمه: معرب غالباً ومبني أحياناً']
+                        },
+                        {
+                            title: '2. الفعل (حدث + زمن)',
+                            color: 'amber',
+                            items: ['ماضٍ: حدث وانتهى (كتبَ)', 'مضارع: حاضر أو مستقبل (يكتبُ)', 'أمر: طلب في المستقبل (اكتبْ)', 'حكمه: الماضي والأمر مبنيان دائماً']
+                        },
+                        {
+                            title: '3. الحرف (معناه في غيره)',
+                            color: 'rose',
+                            items: ['مختص بالأسماء (في، إنّ)', 'مختص بالأفعال (لم، لن، قد)', 'مشترك بينهما (هل، الواو، ثم)', 'حكمه: مبني دائماً لا محل له']
+                        }
+                    ]
+                },
+                flashcards: [
+                    { q: 'ما تعريف الاسم في النحو العربي؟', a: 'كلمة تدل على معنى في نفسها غير مقترن بزمن معين، مثل: كتاب، علم، محمد.' },
+                    { q: 'ما الفرق الجوهري بين الفعل والمصدر؟', a: 'الفعل يدل على حدث مقترن بزمن (كتبَ)، أما المصدر فيدل على الحدث مجرداً من الزمن فهو اسم (كتابة).' },
+                    { q: 'ما علامة الفعل الماضي من حيث الزمن؟', a: 'يدل على وقوع الحدث وانقضائه قبل زمن التكلم، مثل: سافرَ، استغفرَ.' },
+                    { q: 'بمَ يبدأ الفعل المضارع غالباً؟', a: 'يبدأ بأحد أحرف المضارعة المجموعة في كلمة (أنيتُ) أو (نأتي) بشرط دلالته على الحال أو الاستقبال.' },
+                    { q: 'ما حكم الحروف في اللغة العربية من حيث الإعراب والبناء؟', a: 'جميع الحروف مبنية دائماً ولا محل لها من الإعراب.' },
+                    { q: 'اذكر مثالاً لحرف يختص بالدخول على الأسماء فقط.', a: 'حروف الجر (من، إلى، عن، على، في) والحروف الناسخة (إنّ، أنَّ، كأنَّ).' },
+                    { q: 'اذكر مثالاً لحرف يختص بالدخول على الأفعال فقط.', a: 'أدوات الجزم (لم، لمّا) وأدوات النصب (لن، كي) وحرفا التنفيس (السين، سوف).' },
+                    { q: 'اذكر مثالاً لحرف مشترك يدخل على الاسم والفعل.', a: 'حرف الاستفهام (هل): هل محمدٌ حاضرٌ؟ / هل حضرَ محمدٌ؟ وكذلك حروف العطف.' },
+                    { q: 'لماذا تُعد كلمة "تقدُّم" اسماً وليست فعلاً؟', a: 'لأنها تدل على حدث مجرد من الزمن وتقبل علامات الاسم مثل (الـ) فنقول: التقدُّم.' },
+                    { q: 'ما نوع كلمة "اِستقِمْ" من حيث أقسام الكلمة؟', a: 'فعل أمر؛ لأنه يدل على طلب الاستقامة في المستقبل ويقبل ياء المخاطبة (استقيمي).' }
+                ],
+                mcqs: [
+                    { q: 'الكلمة التي تدل على معنى في نفسها غير مقترن بزمن هي:', opts: ['الفعل', 'الاسم', 'الحرف', 'الظرف فقط'], ans: 1, exp: 'الاسم هو ما دل على معنى في نفسه دون اقتران بزمن.' },
+                    { q: 'نوع كلمة (انتصار) في جملة: "حقق الجيش انتصارًا عظيمًا":', opts: ['فعل ماضٍ', 'اسم (مصدر)', 'فعل أمر', 'حرف'], ans: 1, exp: 'انتصار مصدر لفعل خماسي، وهو منون ويدل على حدث بلا زمن فهو اسم.' },
+                    { q: 'أي الكلمات الآتية يُعد فعلاً مضارعًا؟', opts: ['أكرمَ', 'إكرام', 'يُكرِمُ', 'أكرِمْ'], ans: 2, exp: 'يُكرِمُ يدل على الحاضر أو المستقبل ويقبل (لم) و(سوف).' },
+                    { q: 'حكم الحروف في اللغة العربية أنها:', opts: ['معربة دائماً', 'مبنية دائماً', 'معربة ومبنية', 'مرفوعة دائماً'], ans: 1, exp: 'قاعدة ثابتة: كل الحروف مبنية لا محل لها من الإعراب.' },
+                    { q: 'الحرف المشترك الذي يدخل على الأسماء والأفعال مما يلي هو:', opts: ['لم', 'في', 'هل', 'لن'], ans: 2, exp: 'هل يدخل على الجملة الاسمية والفعلية.' },
+                    { q: 'كلمة (تعاونوا) في جملة "تعاونوا على البر":', opts: ['فعل ماضٍ', 'فعل مضارع', 'فعل أمر', 'اسم'], ans: 2, exp: 'تدل على طلب التعاون في المستقبل فهي فعل أمر مبني على حذف النون.' },
+                    { q: 'كلمة (تعاونوا) في جملة "الطلاب تعاونوا في الخير":', opts: ['فعل ماضٍ', 'فعل أمر', 'فعل مضارع', 'مصدر'], ans: 0, exp: 'تدل على وقوع التعاون في الزمن الماضي فهي فعل ماضٍ مبني على الضم.' },
+                    { q: 'أي الكلمات التالية لا يظهر معناها كاملاً إلا مع غيرها؟', opts: ['قلم', 'يكتب', 'على', 'سعيد'], ans: 2, exp: 'على حرف جر، والحرف لا يستقل بمعناه إلا في سياق جملة.' },
+                    { q: 'الحرف المختص بالدخول على الأفعال فقط هو:', opts: ['إنَّ', 'سوف', 'الواو', 'من'], ans: 1, exp: 'سوف حرف تسويف يدخل على الفعل المضارع فقط.' },
+                    { q: 'كلمة (أحمد) تبدأ بالهمزة، وهي:', opts: ['فعل مضارع', 'اسم علم', 'فعل أمر', 'حرف'], ans: 1, exp: 'أحمد اسم علم، وليست كل كلمة تبدأ بأحد حروف (أنيت) فعلاً مضارعاً.' },
+                    { q: 'ما نوع كلمة (استغفار)؟', opts: ['فعل ماضٍ سداسي', 'فعل أمر', 'اسم', 'حرف'], ans: 2, exp: 'تقبل التنوين و(ال) الاستغفار، وتدل على حدث بلا زمن فهي اسم.' },
+                    { q: 'الجملة المكونة من (اسم + فعل + حرف + اسم) بالترتيب هي:', opts: ['العلم نور في الحياة', 'الطالب يجتهد في دروسه', 'يجتهد الطالب في دروسه', 'في المدرسة طلاب مجتهدون'], ans: 1, exp: 'الطالب (اسم) + يجتهد (فعل) + في (حرف) + دروسه (اسم).' },
+                    { q: 'كلمة (قد) تُصنف ضمن:', opts: ['الأسماء', 'الأفعال', 'الحروف', 'الضمائر'], ans: 2, exp: 'قد حرف تحقيق أو تقليل يختص بالدخول على الأفعال.' },
+                    { q: 'الفعل الذي يدل على طلب وقوع الحدث في المستقبل هو:', opts: ['الماضي', 'المضارع', 'الأمر', 'الجامد'], ans: 2, exp: 'فعل الأمر يُنشئ طلباً في المستقبل.' },
+                    { q: 'أي الكلمات الآتية اسم يدل على معنى مجرد؟', opts: ['عصفور', 'الوفاء', 'مكة', 'نهر'], ans: 1, exp: 'الوفاء اسم يدل على صفة أو معنى معنوي مجرد.' },
+                    { q: 'كلمة (لن) حرف يختص بالدخول على:', opts: ['الاسم المعرفة', 'الفعل الماضي', 'الفعل المضارع', 'فعل الأمر'], ans: 2, exp: 'لن حرف نصب يختص بالفعل المضارع فقط.' },
+                    { q: 'عدد أقسام الكلمة في اللغة العربية:', opts: ['قسمان', 'ثلاثة أقسام', 'أربعة أقسام', 'خمسة أقسام'], ans: 1, exp: 'أقسام الكلمة ثلاثة: اسم وفعل وحرف.' },
+                    { q: 'نوع كلمة (قُمْ) في قولنا: "قم للمعلم وفِّه التبجيلا":', opts: ['فعل ماضٍ', 'فعل أمر', 'اسم', 'حرف'], ans: 1, exp: 'فعل أمر مبني على السكون.' },
+                    { q: 'نوع كلمة (ثمَّ) بفتح الثاء:', opts: ['حرف عطف', 'اسم إشارة للمكان البعيد', 'فعل ماضٍ', 'حرف جر'], ans: 1, exp: 'ثَمَّ بفتح الثاء اسم إشارة للمكان البعيد بمعنى هناك، أما ثُمَّ بضم الثاء فحرف عطف.' },
+                    { q: 'نوع كلمة (ثُمَّ) بضم الثاء:', opts: ['اسم', 'فعل', 'حرف عطف', 'ظرف'], ans: 2, exp: 'ثُمَّ حرف عطف يفيد الترتيب والتراخي.' },
+                    { q: 'في قولنا: "الصبر مفتاح الفرج"، نوع الكلمات الثلاث على الترتيب:', opts: ['اسم - فعل - اسم', 'اسم - اسم - اسم', 'فعل - اسم - اسم', 'اسم - اسم - حرف'], ans: 1, exp: 'جميعها أسماء تقبل التعريف والإعراب.' },
+                    { q: 'كلمة (يسعى) فعل مضارع لأنها:', opts: ['تدل على الزمن الماضي', 'تقبل دخول (لم) وتدل على الحال', 'تبدأ بياء مفتوحة فقط', 'تقبل التنوين'], ans: 1, exp: 'الفعل المضارع يقبل دخول (لم) الجازمة.' },
+                    { q: 'الحرف الذي يختص بالدخول على الأسماء فينصب المبتدأ ويرفع الخبر هو:', opts: ['كان', 'إنَّ', 'لم', 'قد'], ans: 1, exp: 'إنَّ حرف ناسخ يختص بالدخول على الجملة الاسمية.' },
+                    { q: 'نوع كلمة (لَيْتَ) في قولنا: "ليت الشباب يعود يوماً":', opts: ['فعل ماضٍ', 'حرف ناسخ', 'اسم', 'فعل أمر'], ans: 1, exp: 'ليت من أخوات إنَّ وهي حروف ناسخة.' },
+                    { q: 'أي الكلمات الآتية ليست اسماً؟', opts: ['كتاب', 'مكتبة', 'اكتبْ', 'كاتب'], ans: 2, exp: 'اكتبْ فعل أمر، بينما البقية أسماء.' }
+                ],
+                essay: [
+                    { q: 'عرّف الاسم والفعل والحرف مع التمثيل لكل نوع بمثالين من إنشائك.', a: 'الاسم: ما دل على معنى في نفسه غير مقترن بزمن (مثل: النيل، الحرية). الفعل: ما دل على حدث مقترن بزمن (مثل: قرأَ، ينجحُ). الحرف: ما لا يظهر معناه كاملاً إلا مع غيره (مثل: في، هل).' },
+                    { q: 'فرّق بين الكلمتين اللتين تحتهما خط من حيث نوع الكلمة: (أ) حقق اللاعبُ (تقدُّمًا) ملحوظًا. (ب) (تقدَّمَ) اللاعبُ نحو المرمى.', a: '(أ) تقدُّمًا: اسم (مصدر)؛ لأنه يدل على حدث مجرد من الزمن ويقبل التنوين و(ال). (ب) تقدَّمَ: فعل ماضٍ؛ لأنه يدل على حدث وقع في الزمن الماضي.' },
+                    { q: 'صنّف كلمات الجملة الآتية إلى اسم وفعل وحرف: "يجتهدُ الطالبُ المخلصُ في دروسهِ كي يحققَ التفوقَ".', a: 'الأسماء: الطالب، المخلص، دروسه (دروس + الهاء)، التفوق. الأفعال: يجتهدُ (مضارع)، يحققَ (مضارع). الحروف: في (حرف جر)، كي (حرف نصب).' },
+                    { q: 'ما الفرق بين (ثَمَّ) بفتح الثاء و(ثُمَّ) بضم الثاء من حيث أقسام الكلمة؟ وضح بمثال.', a: '(ثَمَّ) بفتح الثاء اسم إشارة للمكان البعيد بمعنى هناك، مثل: "ثَمَّ خلاف بيننا". أما (ثُمَّ) بضم الثاء فهي حرف عطف يفيد الترتيب والتراخي، مثل: "دخل المعلم ثُمَّ الطلاب".' },
+                    { q: 'لماذا لا تُعد كلمة (أكرم) في جملة "أكرم طالب مجتهد" فعلاً مضارعاً رغم بدئها بالهمزة؟', a: 'لأنها لا تدل على حدث مقترن بزمن، بل تدل على ذات إنسان (اسم علم)، وتقبل علامات الاسم كالجر والتنوين.' },
+                    { q: 'اذكر أقسام الحروف من حيث الاختصاص بالدخول على الأسماء والأفعال مع التمثيل.', a: '1. حروف مختصة بالأسماء فقط: حروف الجر (في، على) والحروف الناسخة (إنَّ). 2. حروف مختصة بالأفعال فقط: (لم، لن، سوف). 3. حروف مشتركة تدخل على الأسماء والأفعال: (هل، الواو، ثم).' },
+                    { q: 'استخرج الأفعال من البيت التالي وبين زمن كل فعل: "اطلبِ العلمَ ولا تكسلْ فما ** أبعدَ الخيرَ على أهلِ الكسلْ".', a: 'اطلبْ: فعل أمر. تكسلْ: فعل مضارع. (ملاحظة: أبعدَ هنا فعل ماضٍ جامد لإنشاء التعجب).' },
+                    { q: 'بين نوع الكلمة في كل مما يأتي: (استمعْ - استماع - استمعَ).', a: 'استمعْ (بسكون العين): فعل أمر. استماع: اسم (مصدر). استمعَ (بفتح العين): فعل ماضٍ.' },
+                    { q: 'ما الحكم الإعرابي الثابت لجميع الحروف في اللغة العربية؟', a: 'جميع الحروف مبنية دائماً على حركة آخرها، ولا محل لها من الإعراب.' },
+                    { q: 'كوّن جملة مفيدة تبدأ بحرف مشترك، وتشتمل على اسم وفعل ماضٍ.', a: 'هل حضرَ المعلمُ اليوم؟ (هل: حرف استفهام مشترك، حضرَ: فعل ماضٍ، المعلمُ واليوم: اسمان).' }
+                ]
+            },
+
+            'n2': {
+                title: 'علامات الاسم وعلامات الفعل',
+                subtitle: 'كيف تميّز الاسم من الفعل بدقة متناهية باستخدام العلامات النحوية الفارقة',
+                explanation: `
+                    <div class="space-y-6">
+                        <div class="p-5 rounded-2xl bg-primary-50/70 dark:bg-primary-900/20 border border-primary-100 dark:border-primary-800/40">
+                            <h3 class="text-lg font-extrabold text-primary-700 dark:text-primary-300 mb-2">لماذا ندرس العلامات؟</h3>
+                            <p class="leading-relaxed">قد يشتبه على المتعلم أحياناً التفريق بين الاسم والفعل، لذلك وضع النحاة <strong>علامات قاطعة</strong> إذا قبلت الكلمة واحدة منها حُكم عليها بالاسمية أو الفعلية فوراً. ويكفي قبول <strong>علامة واحدة فقط</strong>.</p>
+                        </div>
+
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <!-- علامات الاسم -->
+                            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-900/50">
+                                <h4 class="font-extrabold text-lg text-emerald-700 dark:text-emerald-400 mb-3 flex items-center gap-2">
+                                    <i class="fas fa-check-circle"></i> أولاً: علامات الاسم الخمس
+                                </h4>
+                                <p class="text-xs text-slate-500 mb-3">جمعها ابن مالك في قوله: "بالجر والتنوين والندا وأل ** ومسندٍ للاسم تمييزٌ حصل"</p>
+                                <ul class="space-y-3 text-sm">
+                                    <li class="p-2.5 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/30"><strong>1. الجر:</strong> سواء بحرف الجر أو بالإضافة أو بالتبعية (مثل: مررتُ <em>بمحمدٍ</em>، كتابُ <em>الطالبِ</em>).</li>
+                                    <li class="p-2.5 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/30"><strong>2. التنوين:</strong> نون ساكنة تلحق آخر الاسم لفظاً لا خطاً (مثل: <em>قلمٌ، قلمًا، قلمٍ</em>).</li>
+                                    <li class="p-2.5 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/30"><strong>3. النداء:</strong> دخول حرف النداء عليها (مثل: <em>يا خالدُ، يا وطنُ</em>).</li>
+                                    <li class="p-2.5 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/30"><strong>4. دخول (الـ) التعريف:</strong> (مثل: <em>الكتاب، العلم، الاستخراج</em>).</li>
+                                    <li class="p-2.5 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/30"><strong>5. الإسناد إليه:</strong> أن يُخبر عنه بحدث أو صفة، مثل الضمائر (تاء الفاعل في <em>كتبتُ</em>، فالتاء اسم لأننا أسندنا إليها الكتابة).</li>
+                                </ul>
+                            </div>
+
+                            <!-- علامات الفعل -->
+                            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-900/50">
+                                <h4 class="font-extrabold text-lg text-amber-700 dark:text-amber-400 mb-3 flex items-center gap-2">
+                                    <i class="fas fa-bolt"></i> ثانياً: علامات الفعل حسب نوعه
+                                </h4>
+                                <ul class="space-y-3 text-sm">
+                                    <li class="p-2.5 rounded-xl bg-amber-50/50 dark:bg-amber-950/30">
+                                        <strong>1. علامات الفعل الماضي:</strong>
+                                        <br>• قبول <strong>تاء الفاعل المتحركة</strong>: (كتبتُ، كتبتَ، كتبتِ).
+                                        <br>• قبول <strong>تاء التأنيث الساكنة</strong>: (كتبَتْ، نجحَتْ).
+                                    </li>
+                                    <li class="p-2.5 rounded-xl bg-amber-50/50 dark:bg-amber-950/30">
+                                        <strong>2. علامات الفعل المضارع:</strong>
+                                        <br>• قبول <strong>(لم) الجازمة</strong>: (لم يكتبْ، لم يسعَ).
+                                        <br>• قبول <strong>(لن) الناصبة</strong> أو <strong>(السين / سوف)</strong>: (سأكتبُ، سوف أذاكرُ).
+                                    </li>
+                                    <li class="p-2.5 rounded-xl bg-amber-50/50 dark:bg-amber-950/30">
+                                        <strong>3. علامات فعل الأمر (شرطان معاً):</strong>
+                                        <br>• دلالته على <strong>الطلب</strong> بنفسه.
+                                        <br>• قبوله <strong>ياء المخاطبة</strong> أو <strong>نون التوكيد</strong>: (اكتبي، اجتهدَنَّ).
+                                    </li>
+                                    <li class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800">
+                                        <strong>علامة مشتركة بين الماضي والمضارع:</strong> دخول الحرف <strong>(قد)</strong> (قد أفلحَ / قد ينجحُ).
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                mindmap: {
+                    root: 'العلامات الفارقة للكلمة',
+                    branches: [
+                        { title: 'علامات الاسم', color: 'emerald', items: ['الجر (بحرف أو إضافة)', 'التنوين (ٌ / ً / ٍ)', 'النداء (يا محمد)', 'دخول (الـ) التعريف', 'الإسناد إليه (الضمائر)'] },
+                        { title: 'علامات الماضي', color: 'amber', items: ['تاء الفاعل (فهمتُ)', 'تاء التأنيث الساكنة (فهمتْ)', 'قبول (قد) للتحقيق'] },
+                        { title: 'علامات المضارع', color: 'indigo', items: ['قبول (لم) الجازمة', 'قبول (لن) الناصبة', 'قبول (السين / سوف)'] },
+                        { title: 'علامات الأمر', color: 'rose', items: ['الدلالة على الطلب', 'قبول ياء المخاطبة (اكتبي)', 'قبول نون التوكيد (اكتبنَّ)'] }
+                    ]
+                },
+                flashcards: [
+                    { q: 'ما البيت الشعري الذي جمع فيه ابن مالك علامات الاسم؟', a: 'بالجر والتنوين والندا وأل ** ومسندٍ للاسم تمييزٌ حصل.' },
+                    { q: 'هل يُشترط أن تقبل الكلمة كل علامات الاسم لتكون اسماً؟', a: 'لا، يكفي أن تقبل علامة واحدة فقط؛ فالضمائر مثلاً لا تقبل (ال) ولا التنوين لكنها تقبل الإسناد.' },
+                    { q: 'ما العلامة المميزة للفعل الماضي عن المضارع والأمر؟', a: 'قبول تاء الفاعل المتحركة (كتبتُ) وتاء التأنيث الساكنة (كتبتْ).' },
+                    { q: 'ما العلامة القاطعة للفعل المضارع؟', a: 'قبول دخول حرف الجزم (لم) عليه، مثل: لم يذهبْ.' },
+                    { q: 'ما شرطا فعل الأمر؟', a: '1. أن يدل على الطلب بصيغته. 2. أن يقبل ياء المخاطبة (مثل: اذهبي) أو نون التوكيد.' },
+                    { q: 'لماذا تُعد كلمة (صَهٍ) اسم فعل أمر وليست فعل أمر؟', a: 'لأنها تدل على الطلب (اسكت)، لكنها لا تقبل ياء المخاطبة؛ فلا يصح أن نقول (صهي).' },
+                    { q: 'ما الحرف المشترك بين الفعل الماضي والفعل المضارع؟', a: 'الحرف (قد): يدخل على الماضي للتحقيق (قد نجحَ)، وعلى المضارع للتقليل أو التوقع (قد ينجحُ).' },
+                    { q: 'ما علامة اسمية الضمير (التاء) في كلمة "فهمتُ"؟', a: 'الإسناد إليه؛ فقد أُسند الفهم إلى المتكلم الذي يمثله الضمير (التاء).' },
+                    { q: 'كيف تميز بين تاء الفاعل وتاء التأنيث؟', a: 'تاء الفاعل اسم (ضمير) وتكون متحركة (تُ، تَ، تِ)، أما تاء التأنيث فحرف وتكون ساكنة (تْ).' },
+                    { q: 'ما علامة الحرف في النحو؟', a: 'علامة الحرف عدمية: أي أنه لا يقبل شيئاً من علامات الأسماء ولا من علامات الأفعال.' }
+                ],
+                mcqs: [
+                    { q: 'العلامة التي ميزت اسمية الضمير (أنا) هي:', opts: ['دخول الـ', 'التنوين', 'الإسناد إليه', 'النداء'], ans: 2, exp: 'الضمائر لا تنون ولا تدخلها أل، وإنما تميزت بالإسناد إليها.' },
+                    { q: 'أي العلامات الآتية تختص بالفعل الماضي؟', opts: ['لم', 'تاء التأنيث الساكنة', 'ياء المخاطبة', 'السين'], ans: 1, exp: 'تاء التأنيث الساكنة لا تلحق إلا الفعل الماضي.' },
+                    { q: 'كلمة (هيهات) لا تُعد فعلاً ماضياً لأنها:', opts: ['مبنية', 'لا تقبل تاء الفاعل ولا تاء التأنيث', 'تبدأ بهاء', 'تدخل عليها قد'], ans: 1, exp: 'هي اسم فعل ماضٍ لأنها تدل على معناه ولا تقبل علاماته.' },
+                    { q: 'العلامة الفارقة للفعل المضارع هي قبول دخول:', opts: ['قد', 'لم', 'التنوين', 'النداء'], ans: 1, exp: 'لم يختص بالمضارع فقط، بينما قد يدخل على الماضي والمضارع.' },
+                    { q: 'كلمة (سافرتْ) التاء فيها هي:', opts: ['ضمير رفع', 'تاء التأنيث الساكنة وهي حرف', 'تاء الفاعل', 'علامة جر'], ans: 1, exp: 'تاء التأنيث الساكنة حرف لا محل له من الإعراب.' },
+                    { q: 'أي مما يلي ليس من علامات الاسم؟', opts: ['الجر', 'التنوين', 'دخول قد', 'النداء'], ans: 2, exp: 'دخول (قد) من علامات الأفعال.' },
+                    { q: 'لكي تكون الكلمة فعل أمر لا بد من اجتماع:', opts: ['الطلب + قبول لم', 'الطلب + قبول ياء المخاطبة', 'الطلب + التنوين', 'الطلب + تاء الفاعل'], ans: 1, exp: 'يشترط دلالتها على الطلب مع قبول ياء المخاطبة.' },
+                    { q: 'نوع التنوين في قولنا: "جاء طالبٌ":', opts: ['تنوين بالضم وهو علامة اسمية', 'نون أصلية', 'علامة فعلية', 'ضمير متصل'], ans: 0, exp: 'التنوين من أخص علامات الأسماء.' },
+                    { q: 'الحرف (قد) يدخل على:', opts: ['الأسماء فقط', 'الماضي والمضارع', 'الأمر فقط', 'الحروف'], ans: 1, exp: 'قد يدخل على الماضي (قد قام) والمضارع (قد يقوم).' },
+                    { q: 'كلمة (يا جبالُ) ثبتت اسميتها بـ:', opts: ['التنوين', 'النداء', 'الجر', 'دخول أل'], ans: 1, exp: 'دخول أداة النداء (يا) دليل على الاسمية.' },
+                    { q: 'كلمة (عسى) فعل ماضٍ جامد، والدليل على فعليته قبوله:', opts: ['لم', 'تاء التأنيث الساكنة (عستْ)', 'ياء المخاطبة', 'التنوين'], ans: 1, exp: 'تقول: عستْ هند أن تنجح، فقبول تاء التأنيث دليل فعليته.' },
+                    { q: 'كلمة (نِعْمَ) و(بِئْسَ) فعلان ماضيان بدليل قبولهما:', opts: ['السين', 'تاء التأنيث الساكنة (نعمتْ / بئستْ)', 'لم', 'التنوين'], ans: 1, exp: 'نعمتِ الفتاةُ هندٌ، فقبولهما تاء التأنيث يثبت أنهما فعلان ماضيان.' },
+                    { q: 'ما علامة الحرف في علم النحو؟', opts: ['قبول التنوين', 'ألا يقبل علامات الاسم ولا الفعل', 'قبول لم', 'قبول قد'], ans: 1, exp: 'قال الحريري: والحرف ما ليست له علامة ** فقس على قولي تكن علامة.' },
+                    { q: 'في جملة "سوف أصلُ مبكرًا"، علامة الفعل المضارع هي:', opts: ['التنوين', 'دخول سوف', 'الإسناد', 'تاء الفاعل'], ans: 1, exp: 'السين وسوف من علامات الفعل المضارع.' },
+                    { q: 'كلمة (أكرمتُ) التاء فيها:', opts: ['حرف تأنيث', 'تاء الفاعل وهي اسم (ضمير)', 'علامة نصب', 'حرف جر'], ans: 1, exp: 'تاء الفاعل المتحركة ضمير متصل مبني في محل رفع فاعل.' },
+                    { q: 'أي الكلمات الآتية تقبل (الـ) التعريف؟', opts: ['يكتب', 'استماع', 'لم', 'سوف'], ans: 1, exp: 'استماع اسم (مصدر) فيقبل (ال): الاستماع.' },
+                    { q: 'ما نوع الجر في كلمة (المدرسةِ) في جملة "بابُ المدرسةِ مفتوحٌ"؟', opts: ['جر بحرف الجر', 'جر بالإضافة', 'جر بالتبعية', 'ليست مجرورة'], ans: 1, exp: 'المدرسة مضاف إليه مجرور، والجر بكل صوره علامة للاسم.' },
+                    { q: 'كلمة (اكتبي) فعل أمر بدليل:', opts: ['دلالتها على الطلب وقبول ياء المخاطبة', 'دخول لم عليها', 'تنوينها', 'دخول قد'], ans: 0, exp: 'اجتمع فيها الطلب وياء المخاطبة.' },
+                    { q: 'أي الكلمات الآتية لا تقبل التنوين مطلقًا؟', opts: ['كتاب', 'رجل', 'يجتهد', 'قلم'], ans: 2, exp: 'يجتهد فعل مضارع والأفعال لا تُنوَّن.' },
+                    { q: 'دخول (الـ) على الفعل المضارع في الشعر النادر مثل "ما أنت بالحكم الترضى حكومته" يُعد:', opts: ['قياسياً فصيحاً', 'ضرورة شعرية شاذة', 'علامة اسمية للفعل', 'صحيحاً في النثر'], ans: 1, exp: 'دخول ال على المضارع ضرورة شعرية نادرة لا يُقاس عليها.' },
+                    { q: 'في قولنا: "للهِ الأمرُ"، علامة اسمية لفظ الجلالة (لله) هي:', opts: ['التنوين', 'الجر بحرف الجر اللام', 'النداء', 'الإسناد فقط'], ans: 1, exp: 'دخول حرف الجر اللام عليه.' },
+                    { q: 'كلمة (تعلَّمْ) فعل أمر؛ لأنك تستطيع أن تقول للمؤنثة:', opts: ['تعلَّمَتْ', 'تعلَّمي', 'لم تتعلَّمْ', 'التعلُّم'], ans: 1, exp: 'قبولها ياء المخاطبة مع دلالتها على الطلب.' },
+                    { q: 'أي الكلمات الآتية تُعد اسم فعل؟', opts: ['اكتب', 'آمين', 'كتب', 'يكتب'], ans: 1, exp: 'آمين اسم فعل أمر بمعنى استجب، ولا يقبل ياء المخاطبة.' },
+                    { q: 'علامة اسمية كلمة (الذي) هي:', opts: ['التنوين', 'الإسناد إليه', 'النداء المباشر', 'قبول لم'], ans: 1, exp: 'الأسماء الموصولة مبنية ولا تنون ولكن يُسند إليها.' },
+                    { q: 'إذا قبلت الكلمة تاء التأنيث الساكنة فهي قطعًا:', opts: ['اسم مؤنث', 'فعل ماضٍ', 'فعل مضارع', 'فعل أمر'], ans: 1, exp: 'تاء التأنيث الساكنة علامة حصرية للفعل الماضي.' }
+                ],
+                essay: [
+                    { q: 'اذكر علامات الاسم الخمس مع التمثيل لكل علامة بمثال واضح.', a: '1. الجر (مررتُ بزيدٍ). 2. التنوين (جاء رجلٌ). 3. النداء (يا إبراهيمُ). 4. دخول أل (العلمُ نورٌ). 5. الإسناد إليه (قمتُ، فالتاء اسم للإسناد إليها).' },
+                    { q: 'كيف تفرق عملياً بين تاء الفاعل وتاء التأنيث الساكنة؟', a: 'تاء الفاعل اسم (ضمير) وتكون متحركة بالضم أو الفتح أو الكسر (كتبتُ، كتبتَ، كتبتِ)، أما تاء التأنيث فحرف لا محل له من الإعراب وتكون ساكنة دائماً (كتبَتْ).' },
+                    { q: 'لماذا تُعد كلمة (صَهٍ) اسم فعل أمر وليست فعل أمر؟', a: 'لأنها وإن دلت على معنى الأمر (اسكت) فإنها لا تقبل علامة فعل الأمر وهي ياء المخاطبة؛ فلا يصح أن تقول للمؤنثة (صهي).' },
+                    { q: 'ما الدليل النحوي على أن (نعمَ وبئسَ وعسى) أفعال ماضية وليست أسماء؟', a: 'قبولها تاء التأنيث الساكنة في آخرها، فنقول: نعمتِ المرأةُ، بئستِ الصفةُ، عستْ هندٌ أن تفوز.' },
+                    { q: 'استخرج الأسماء من العبارة الآتية مبيناً علامة اسمية كل منها: "يا طالبَ العلمِ، اجتهدْ في دروسِكَ".', a: 'طالب: النداء. العلم: دخول أل والجر. دروس: الجر بحرف الجر. الكاف في دروسك: الإسناد والجر بالإضافة.' },
+                    { q: 'ما العلامة التي تميز الفعل المضارع عن كل من الماضي والأمر؟ مثل.', a: 'قبول دخول حرف الجزم (لم) عليه، مثل: لم يحضرْ، لم يقلْ.' },
+                    { q: 'اشرح قول ابن مالك: "ومسندٍ للاسم تمييزٌ حصل".', a: 'يقصد بالإسناد أن يُنسب إلى الاسم حكم أو حدث، وهذه العلامة هي التي تثبت اسمية الضمائر (مثل: أنا، تاء الفاعل) لأنها لا تقبل أل ولا التنوين ولا النداء.' },
+                    { q: 'هل كل كلمة تنتهي بتاء مفتوحة تقبلها على أنها تاء تأنيث؟ وضح بمثال.', a: 'لا؛ فهناك تاء أصلية في الكلمة مثل (بيت، وقت، مات)، وتاء التأنيث الساكنة زائدة على بنية الفعل الماضي للدلالة على تأنيث الفاعل مثل (قامتْ).' },
+                    { q: 'ما علامة الحرف في النحو العربي؟', a: 'علامة الحرف عدمية، أي خلوه من علامات الأسماء وعلامات الأفعال معاً.' },
+                    { q: 'هات ثلاث كلمات تقبل (قد) وبين نوع كل كلمة.', a: '1. قد أفلحَ (فعل ماضٍ). 2. قد ينجحُ (فعل مضارع). 3. قد سافرَ (فعل ماضٍ).' }
+                ]
+            },
+
+            'n12': {
+                title: 'الجملة الاسمية (المبتدأ والخبر)',
+                subtitle: 'أركان الجملة الاسمية وأحكام المطابقة والابتداء بالنكرة',
+                explanation: `
+                    <div class="space-y-6">
+                        <div class="p-5 rounded-2xl bg-primary-50/70 dark:bg-primary-900/20 border border-primary-100 dark:border-primary-800/40">
+                            <h3 class="text-lg font-extrabold text-primary-700 dark:text-primary-300 mb-2">تعريف الجملة الاسمية وأركانها</h3>
+                            <p class="leading-relaxed">هي الجملة التي تبدأ باسم صريح أو مؤول بالصريح، وتتكون من ركنين أساسيين لا يتم المعنى إلا بهما: <strong>المبتدأ</strong> (المسند إليه المتحدث عنه) و<strong>الخبر</strong> (المسند الذي يتمم الفائدة).</p>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                                <h4 class="font-bold text-primary-600 mb-2">1. المبتدأ وصوره</h4>
+                                <ul class="space-y-2 text-sm">
+                                    <li>• <strong>اسم ظاهر معرب:</strong> <em>العلمُ</em> نورٌ.</li>
+                                    <li>• <strong>ضمير منفصل مبني:</strong> <em>نحنُ</em> عربٌ.</li>
+                                    <li>• <strong>اسم إشارة أو موصول:</strong> <em>هذا</em> كتابٌ / <em>الذي</em> فاز مجتهدٌ.</li>
+                                    <li>• <strong>مصدر مؤول:</strong> <em>وأن تصوموا</em> خيرٌ لكم (التقدير: صيامكم خير).</li>
+                                </ul>
+                            </div>
+                            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                                <h4 class="font-bold text-emerald-600 mb-2">2. مسوغات الابتداء بالنكرة</h4>
+                                <p class="text-xs text-slate-500 mb-2">الأصل في المبتدأ أن يكون معرفة، ويجوز أن يأتي نكرة إذا أفاد، ومن أشهر مسوغاته:</p>
+                                <ul class="space-y-1.5 text-sm">
+                                    <li>• أن يتقدم الخبر شبه جملة: في الدارِ <em>رجلٌ</em>.</li>
+                                    <li>• أن تُسبق بنفي أو استفهام: ما <em>أحدٌ</em> في الدار / هل <em>رجلٌ</em> فيكم؟</li>
+                                    <li>• أن تُوصف أو تُضاف: <em>رجلٌ كريمٌ</em> عندنا / <em>طالبُ علمٍ</em> محبوبٌ.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                mindmap: {
+                    root: 'الجملة الاسمية',
+                    branches: [
+                        { title: 'المبتدأ (المسند إليه)', color: 'indigo', items: ['حكمه: الرفع دائماً', 'صور المبتدأ: ظاهر، ضمير، إشارة، موصول، مصدر مؤول', 'الأصل فيه التعريف'] },
+                        { title: 'الخبر (المسند)', color: 'emerald', items: ['حكمه: الرفع دائماً', 'يطابق المبتدأ في النوع والعدد', 'به تتم فائدة الجملة'] },
+                        { title: 'مسوغات الابتداء بالنكرة', color: 'amber', items: ['تقدم الخبر شبه جملة', 'السبق بنفي أو استفهام', 'الوصف أو الإضافة'] }
+                    ]
+                },
+                flashcards: [
+                    { q: 'ما ركنا الجملة الاسمية الأساسيان؟', a: 'المبتدأ (المسند إليه) والخبر (المسند الذي يتمم معنى الجملة).' },
+                    { q: 'ما الحكم الإعرابي للمبتدأ والخبر؟', a: 'الرفع دائماً، سواء بعلامة أصلية (الضمة) أو فرعية (الألف، الواو) أو في محل رفع.' },
+                    { q: 'هل يأتي المبتدأ مصدراً مؤولاً؟ مثل.', a: 'نعم، مثل قوله تعالى: {وَأَن تَصُومُوا خَيْرٌ لَّكُمْ} والتقدير: صيامكم خير لكم.' },
+                    { q: 'لماذا جاز الابتداء بالنكرة في قولنا: "في المدرسة معلمٌ"؟', a: 'لأن الخبر شبه جملة (في المدرسة) وتقدم على المبتدأ النكرة (معلمٌ).' },
+                    { q: 'أعرب كلمة (نحن) في جملة "نحن مجتهدون".', a: 'ضمير منفصل مبني على الضم في محل رفع مبتدأ.' },
+                    { q: 'ما شرط الخبر الأساسي في الجملة الاسمية؟', a: 'أن يُتمّم مع المبتدأ فائدة يحسن السكوت عليها.' },
+                    { q: 'هل يجوز تعدد الخبر لمبتدأ واحد؟ مثل.', a: 'نعم، مثل: الله غفورٌ رحيمٌ ودودٌ (أخبار متعددة لمبتدأ واحد).' },
+                    { q: 'ما إعراب (هذا) في جملة "هذا طالبٌ متفوقٌ"؟', a: 'اسم إشارة مبني على السكون في محل رفع مبتدأ.' },
+                    { q: 'ما مسوغ الابتداء بالنكرة في: "طالبُ علمٍ محبوبٌ"؟', a: 'تخصيص النكرة بالإضافة (إضافة طالب إلى علم).' },
+                    { q: 'كيف يُعرب الاسم الواقع بعد (لولا) غالباً؟', a: 'مبتدأ مرفوع خبره محذوف وجوباً تقديره (موجود)، مثل: لولا العلمُ لساد الجهل.' }
+                ],
+                mcqs: [
+                    { q: 'في قوله تعالى: {وَأَن تَصُومُوا خَيْرٌ لَّكُمْ}، المبتدأ هو:', opts: ['ضمير مستتر', 'المصدر المؤول (أن تصوموا)', 'خير', 'لكم'], ans: 1, exp: 'المصدر المؤول في محل رفع مبتدأ، وخير خبره.' },
+                    { q: 'سبب جواز الابتداء بالنكرة في قولنا: "هل من خالقٍ غيرُ الله":', opts: ['الوصف', 'السبق باستفهام', 'تقدم الخبر', 'الإضافة'], ans: 1, exp: 'سُبقت النكرة باستفهام (هل) وزيدت (من) للتوكيد.' },
+                    { q: 'إعراب كلمة (الأمل) في قولنا: "لولا الأملُ لبطل العملُ":', opts: ['فاعل', 'مبتدأ خبره محذوف وجوباً', 'خبر لمبتدأ محذوف', 'اسم لولا منصوب'], ans: 1, exp: 'بعد لولا يعرب الاسم مبتدأ وخبره محذوف وجوباً تقديره موجود.' },
+                    { q: 'المبتدأ في جملة "الذين يجتهدون متفوقون" هو:', opts: ['يجتهدون', 'الذين', 'متفوقون', 'واو الجماعة'], ans: 1, exp: 'الذين اسم موصول مبني في محل رفع مبتدأ.' },
+                    { q: 'في جملة "مصرُ عظيمةٌ خالدةٌ"، كلمة (خالدةٌ) تُعرب:', opts: ['نعتاً مرفوعاً', 'خبراً ثانياً مرفوعاً', 'حالاً', 'بدلاً'], ans: 1, exp: 'يجوز تعدد الخبر لمبتدأ واحد دون حرف عطف.' },
+                    { q: 'مسوغ الابتداء بالنكرة في "عندي كتابٌ مفيدٌ":', opts: ['تقدم الخبر شبه جملة', 'السبق بنفي', 'التنوين', 'العطف'], ans: 0, exp: 'عندي شبه جملة في محل رفع خبر مقدم وكتاب مبتدأ مؤخر.' },
+                    { q: 'علامة رفع المبتدأ في "المؤمنون إخوة":', opts: ['الضمة', 'الواو', 'الألف', 'ثبوت النون'], ans: 1, exp: 'المؤمنون جمع مذكر سالم يُرفع بالواو.' },
+                    { q: 'في قولنا: "أنتَ صاحبُ خلقٍ"، المبتدأ نوعه:', opts: ['اسم ظاهر معرب', 'ضمير منفصل مبني', 'اسم موصول', 'مصدر مؤول'], ans: 1, exp: 'أنت ضمير منفصل مبني على الفتح في محل رفع مبتدأ.' },
+                    { q: 'مسوغ الابتداء بالنكرة في "ما أحدٌ غائبًا اليوم":', opts: ['تقدم الخبر', 'السبق بنفي', 'الإضافة', 'النداء'], ans: 1, exp: 'تقدمت أداة النفي (ما) على المبتدأ النكرة.' },
+                    { q: 'الخبر في جملة "الطالب المجتهد في فصله متفوق":', opts: ['المجتهد', 'في فصله', 'متفوق', 'الطالب'], ans: 2, exp: 'متفوق هو الذي أتمّ الفائدة مع المبتدأ.' },
+                    { q: 'علامة رفع المبتدأ في "الصديقان مخلصان":', opts: ['الضمة', 'الألف', 'الواو', 'الفتحة'], ans: 1, exp: 'مثنى يُرفع بالألف.' },
+                    { q: 'في جملة "رجلٌ كريمٌ زارنا"، جاز الابتداء بالنكرة لأنها:', opts: ['موصوفة', 'مضافة', 'مسبوقة بنفي', 'تقدم خبرها'], ans: 0, exp: 'وصفت النكرة بكلمة (كريم) فخصصتها.' },
+                    { q: 'أين المبتدأ في قوله تعالى: {سَلَامٌ هِيَ حَتَّىٰ مَطْلَعِ الْفَجْرِ}؟', opts: ['سلام (مقدم)', 'هي (مؤخر)', 'مطلع', 'الفجر'], ans: 1, exp: 'هي ضمير منفصل مبتدأ مؤخر، وسلام خبر مقدم.' },
+                    { q: 'حكم مطابقة الخبر المفرد للمبتدأ في النوع والعدد:', opts: ['جائزة', 'واجبة', 'ممتنعة', 'نادرة'], ans: 1, exp: 'الخبر المفرد يطابق المبتدأ في التذكير والتأنيث والإفراد والتثنية والجمع.' },
+                    { q: 'في قولنا: "هذان كتابان نافعان"، إعراب (هذان):', opts: ['مبتدأ مرفوع بالألف', 'مبتدأ مبني على السكون', 'خبر مرفوع', 'فاعل'], ans: 0, exp: 'هذان وهاتان يُعربان إعراب المثنى بالألف رفعاً وبالياء نصباً وجراً.' },
+                    { q: 'ما إعراب (أبوك) في "أبوك ذو فضل"؟', opts: ['مبتدأ مرفوع بالواو', 'مبتدأ مرفوع بالضمة', 'خبر مرفوع', 'فاعل'], ans: 0, exp: 'من الأسماء الخمسة يُرفع بالواو.' },
+                    { q: 'الجملة الاسمية مما يلي هي:', opts: ['يكتب الطالب الدرس', 'العلم يبني الأمم', 'اكتب درسك', 'لم يحضر الغائب'], ans: 1, exp: 'بدأت باسم (العلم) فهو مبتدأ وجملة (يبني الأمم) خبره.' },
+                    { q: 'في قولنا: "في التأنّي السلامةُ"، المبتدأ هو:', opts: ['في التأني', 'السلامةُ', 'ضمير مستتر', 'محذوف'], ans: 1, exp: 'السلامة مبتدأ مؤخر، وفي التأني شبه جملة خبر مقدم.' },
+                    { q: 'أي الجمل الآتية المبتدأ فيها اسم موصول؟', opts: ['هذا أخي', 'من يزرعْ يحصدْ', 'الذي فاز أخوك', 'نحن طلاب'], ans: 2, exp: 'الذي اسم موصول مبني في محل رفع مبتدأ.' },
+                    { q: 'المبتدأ في "بئس الخلقُ الكذبُ" (على وجه الإعراب المشهور):', opts: ['بئس', 'الخلق', 'الكذبُ (مؤخر)', 'محذوف'], ans: 2, exp: 'المخصوص بالذم (الكذب) يُعرب مبتدأ مؤخراً وجملة بئس الخلق خبره المقدم.' },
+                    { q: 'إذا كان المبتدأ جمع تكسير لغير العاقل مثل "الجبالُ"، جاز في خبره:', opts: ['الإفراد المؤنث والجمع المؤنث', 'الإفراد المذكر فقط', 'الجمع المذكر', 'المثنى'], ans: 0, exp: 'نقول: الجبال عاليةٌ أو عالياتٌ.' },
+                    { q: 'في "حَسْبُكَ اللهُ"، كلمة (حسبك) تُعرب:', opts: ['مبتدأ مرفوعاً بالضمة', 'خبراً مقدماً', 'حالاً', 'مفعولاً به'], ans: 0, exp: 'حسبك مبتدأ مرفوع ولفظ الجلالة الله خبره.' },
+                    { q: 'نوع الخبر في "الصدقُ منجاةٌ":', opts: ['مفرد', 'جملة اسمية', 'جملة فعلية', 'شبه جملة'], ans: 0, exp: 'منجاة كلمة واحدة اسم فهي خبر مفرد.' },
+                    { q: 'في قولنا: "أقائمٌ الزيدان؟"، كلمة (الزيدان) تُعرب:', opts: ['خبراً مرفوعاً', 'فاعلاً سد مسد الخبر', 'مبتدأ مؤخراً', 'نعتاً'], ans: 1, exp: 'قائم مبتدأ وصف معتمد على استفهام، والزيدان فاعل سد مسد الخبر.' },
+                    { q: 'الأصل في ترتيب الجملة الاسمية:', opts: ['تقديم الخبر', 'تقديم المبتدأ وتأخير الخبر', 'حذف المبتدأ', 'توسط الخبر'], ans: 1, exp: 'الأصل أن يتقدم المبتدأ لأنه المحكوم عليه.' }
+                ],
+                essay: [
+                    { q: 'اذكر أربع صور مختلفة يأتي عليها المبتدأ مع مثال لكل صورة.', a: '1. اسم ظاهر: الشمسُ مشرقةٌ. 2. ضمير منفصل: أنا طالبٌ. 3. اسم إشارة: هذا قلمٌ. 4. مصدر مؤول: أن تجتهدَ خيرٌ لك.' },
+                    { q: 'متى يجوز الابتداء بالنكرة؟ اذكر ثلاثة مسوغات مع التمثيل.', a: '1. أن يتقدم الخبر شبه جملة (في الفصل معلمٌ). 2. أن تُسبق بنفي أو استفهام (ما رجلٌ في الدار). 3. أن تُوصف (رجلٌ كريمٌ عندنا).' },
+                    { q: 'أعرب الجملة الآتية إعراباً كاملاً: "لولا الماءُ لهلكتِ الكائناتُ".', a: 'لولا: حرف امتناع لوجود مبني لا محل له. الماءُ: مبتدأ مرفوع وعلامة رفعه الضمة، وخبره محذوف وجوباً تقديره (موجود). لهلكت: اللام واقعة في جواب لولا، هلك: فعل ماضٍ مبني على الفتح، والتاء للتأنيث. الكائناتُ: فاعل مرفوع بالضمة.' },
+                    { q: 'ما الفرق بين إعراب (هذا) في: "هذا كتابٌ" و"هذان كتابان"؟', a: 'هذا: اسم إشارة مبني على السكون في محل رفع مبتدأ (لأنه مبني). هذان: مبتدأ مرفوع وعلامة رفعه الألف لأنه ملحق بالمثنى (معرب).' },
+                    { q: 'بين سبب رفع الكلمات التي تحتها خط: "المعلمون (مخلصون) في عملهم، وهم (قدوةٌ) للطلاب".', a: 'مخلصون: خبر المبتدأ مرفوع وعلامة رفعه الواو لأنه جمع مذكر سالم. قدوةٌ: خبر المبتدأ (هم) مرفوع وعلامة رفعه الضمة الظاهرة.' },
+                    { q: 'حوّل المصدر المؤول إلى مصدر صريح وأعربه: "أن تتحدوا قوةٌ لكم".', a: 'التحويل: "اتحادُكم قوةٌ لكم". إعرابه: مبتدأ مرفوع وعلامة رفعه الضمة الظاهرة، والكاف ضمير متصل مبني في محل جر مضاف إليه.' },
+                    { q: 'هل يجوز تعدد الخبر لمبتدأ واحد؟ استشهد بمثال.', a: 'نعم يجوز، مثل: "القرآنُ نورٌ هدايةٌ شفاءٌ"، فكل منها خبر مرفوع للمبتدأ (القرآن).' },
+                    { q: 'استخرج المبتدأ والخبر في: "الذي يزرع الخير يحصد السعادة".', a: 'المبتدأ: الذي (اسم موصول مبني في محل رفع مبتدأ). الخبر: الجملة الفعلية (يحصد السعادة) في محل رفع خبر.' },
+                    { q: 'علل: لا يصح الابتداء بالنكرة في قولنا "رجلٌ قائمٌ" إلا إذا أُريد به التخصيص.', a: 'لأن النكرة المحضة مجهولة، والإخبار عن المجهول لا يفيد السامع فائدة تامة.' },
+                    { q: 'أعرب: "نحنُ أصحابُ حضارةٍ عريقةٍ".', a: 'نحن: ضمير منفصل مبني على الضم في محل رفع مبتدأ. أصحابُ: خبر مرفوع بالضمة. حضارةٍ: مضاف إليه مجرور بالكسرة. عريقةٍ: نعت مجرور بالكسرة.' }
+                ]
+            },
+
+            'b1': {
+                title: 'التعبير الحقيقي والتعبير المجازي',
+                subtitle: 'مدخل علم البيان وأساس التذوق البلاغي للنصوص الأدبية',
+                explanation: `
+                    <div class="space-y-6">
+                        <div class="p-5 rounded-2xl bg-amber-50/70 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/40">
+                            <h3 class="text-lg font-extrabold text-amber-800 dark:text-amber-300 mb-2"><i class="fas fa-feather-alt ml-2"></i>مدخل البلاغة وعلم البيان</h3>
+                            <p class="leading-relaxed">الأديب حين يعبر عن أفكاره ومشاعره يسلك أحد طريقين: إما <strong>التعبير الحقيقي</strong> الذي يخاطب العقل مباشرة، وإما <strong>التعبير المجازي</strong> الذي يحرك الخيال ويثير العاطفة.</p>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-5">
+                            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                                <h4 class="font-extrabold text-lg text-primary-600 mb-2">1. التعبير الحقيقي</h4>
+                                <p class="text-sm leading-relaxed mb-3">هو استخدام الألفاظ في معانيها الأصلية التي وُضعت لها في اللغة دون خيال.</p>
+                                <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm space-y-1.5">
+                                    <p>• <strong>أشرقت الشمسُ صباحًا.</strong></p>
+                                    <p>• <strong>الجندي المصري شجاعٌ.</strong></p>
+                                    <p>• <strong>أبي كريمٌ يعطي الفقراء.</strong></p>
+                                </div>
+                            </div>
+                            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                                <h4 class="font-extrabold text-lg text-amber-600 mb-2">2. التعبير المجازي (الخيالي)</h4>
+                                <p class="text-sm leading-relaxed mb-3">هو استخدام الألفاظ في غير معانيها الأصلية لعلاقة المشابهة أو غيرها، مع قرينة تمنع إرادة المعنى الحقيقي.</p>
+                                <div class="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 text-sm space-y-1.5">
+                                    <p>• <strong>ابتسمتِ الشمسُ للكون.</strong> (خيال)</p>
+                                    <p>• <strong>الجندي المصري أسدٌ في المعركة.</strong> (تشبيه)</p>
+                                    <p>• <strong>أبي بابه مفتوحٌ للضيوف.</strong> (كناية عن الكرم)</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                mindmap: {
+                    root: 'أساليب التعبير الأدبي',
+                    branches: [
+                        { title: 'التعبير الحقيقي', color: 'indigo', items: ['استعمال اللفظ في معناه الأصلي', 'يخاطب العقل والحقيقة', 'يغلب على اللغة العلمية'] },
+                        { title: 'التعبير المجازي', color: 'amber', items: ['استعمال اللفظ في غير معناه الأصلي', 'يقوم على الخيال والعاطفة', 'منبعه: التشبيه، الاستعارة، الكناية، المجاز'] }
+                    ]
+                },
+                flashcards: [
+                    { q: 'ما تعريف التعبير الحقيقي؟', a: 'هو استخدام الألفاظ في معانيها الحقيقية الأصلية التي وُضعت لها في المعجم.' },
+                    { q: 'ما تعريف التعبير المجازي؟', a: 'هو استخدام الألفاظ في غير معانيها الأصلية لعلاقة مع وجود قرينة تمنع إرادة المعنى الحقيقي.' },
+                    { q: 'ما الأثر الفني للتعبير المجازي؟', a: 'يمنح المعنى قوة وتأثيراً، ويثير الخيال، وينقل إحساس الأديب وعاطفته بجمال.' },
+                    { q: 'هل قولنا "رأيتُ أسدًا في حديقة الحيوان" حقيقي أم مجازي؟', a: 'تعبير حقيقي؛ لأن الأسد هنا هو الحيوان المفترس المعروف في مكانه الطبيعي.' },
+                    { q: 'هل قولنا "رأيتُ أسدًا يحمل سيفًا" حقيقي أم مجازي؟', a: 'تعبير مجازي؛ لأن حمل السيف قرينة تمنع إرادة الحيوان، والمقصود الجندي الشجاع.' },
+                    { q: 'ما الصور البلاغية التي يقوم عليها التعبير المجازي؟', a: 'التشبيه، الاستعارة، الكناية، والمجاز المرسل (وهي مباحث علم البيان).' },
+                    { q: 'حدد نوع التعبير: "بكتِ السماءُ لرحيل البطل".', a: 'تعبير مجازي؛ لأن السماء لا تبكي حقيقة، وإنما شبهها بإنسان يبكي.' },
+                    { q: 'حدد نوع التعبير: "هطلَ المطرُ غزيرًا".', a: 'تعبير حقيقي؛ لأن هطول المطر ظاهرة طبيعية حقيقية.' },
+                    { q: 'ما المقصود بالقرينة في التعبير المجازي؟', a: 'هي الدليل اللفظي أو المعنوي الذي يصرف الذهن عن المعنى الحقيقي إلى المعنى المجازي.' },
+                    { q: 'أيهما أكثر استخداماً في النصوص الأدبية والشعر؟', a: 'التعبير المجازي؛ لأنه أساس التصوير الفني والجمال البلاغي.' }
+                ],
+                mcqs: [
+                    { q: 'التعبير الحقيقي مما يلي هو:', opts: ['افترس الجندي الأعداء', 'انتصر الجيش في المعركة', 'حطم الجيش غرور العدو', 'زأر القائد في الجنود'], ans: 1, exp: 'انتصار الجيش حدث حقيقي بألفاظه الأصلية.' },
+                    { q: 'قول الشاعر: "سكتَ الزمانُ عن الكلامِ"، يُعد تعبيرًا:', opts: ['حقيقياً', 'مجازياً', 'علمياً', 'مباشراً'], ans: 1, exp: 'الزمان لا يسكت ولا يتكلم حقيقة، فهو تعبير مجازي.' },
+                    { q: 'القرينة التي منعت المعنى الحقيقي في "أطلقتِ المدرسةُ طيورَها نحو النجاح":', opts: ['المدرسة', 'نحو النجاح', 'أطلقت', 'طيورها'], ans: 1, exp: 'النجاح قرينة تدل على أن المقصود بالطيور هم الطلاب.' },
+                    { q: 'التعبير المجازي مما يلي هو:', opts: ['تشرق الشمس من الشرق', 'تضحك الشمس في الصباح', 'الشمس نجم ملتهب', 'تغيب الشمس مساءً'], ans: 1, exp: 'الضحك من صفات الإنسان فإسناده للشمس مجاز.' },
+                    { q: 'قولنا: "فلانٌ نظيفُ اليدِ" يقصد به الأمانة، وهو تعبير:', opts: ['حقيقي', 'مجازي (كناية)', 'علمي', 'فلسفي'], ans: 1, exp: 'استخدم نظافة اليد للتعبير عن العفة والأمانة.' },
+                    { q: 'يدخل التعبير المجازي ضمن مباحث:', opts: ['علم النحو', 'علم البيان', 'علم الصرف', 'علم العروض'], ans: 1, exp: 'علم البيان يختص بالتشبيه والاستعارة والكناية والمجاز.' },
+                    { q: 'قولنا: "حملَ الجندي سلاحَه"، تعبير:', opts: ['حقيقي', 'مجازي', 'استعارة', 'كناية'], ans: 0, exp: 'ألفاظ مستعملة في معانيها الأصلية.' },
+                    { q: 'قولنا: "أكلَ الدهرُ عليه وشرب"، تعبير:', opts: ['حقيقي', 'مجازي', 'علمي', 'مباشر'], ans: 1, exp: 'الدهر لا يأكل ولا يشرب، والمراد طول الزمن.' },
+                    { q: 'أهم ما يميز التعبير المجازي عن الحقيقي:', opts: ['الغموض', 'الخيال وإثارة العاطفة', 'طول الجملة', 'الإعراب'], ans: 1, exp: 'التعبير المجازي يثير الخيال ويقوي العاطفة.' },
+                    { q: 'في قولنا: "هزمنا الأعداء في معركة العبور":', opts: ['تعبير حقيقي', 'تعبير مجازي', 'استعارة مكنية', 'تشبيه بليغ'], ans: 0, exp: 'تعبير حقيقي مباشر.' },
+                    { q: 'قولنا: "الكتابُ خيرُ جليسٍ"، تعبير:', opts: ['حقيقي', 'مجازي', 'علمي', 'رقمي'], ans: 1, exp: 'شبه الكتاب بالصديق الجليس.' },
+                    { q: 'قولنا: "قرأتُ كتابًا مفيدًا"، تعبير:', opts: ['حقيقي', 'مجازي', 'تشبيه', 'كناية'], ans: 0, exp: 'قراءة الكتاب فعل حقيقي.' },
+                    { q: 'في قول المتنبي: "فلم أرَ قبلي من مشى البحرُ نحوه"، التعبير مجازي لأن:', opts: ['البحر يمشي', 'المقصود بالبحر الممدوح الكريم', 'المتنبي يسبح', 'البحر هائج'], ans: 1, exp: 'أطلق البحر وأراد الرجل الكريم.' },
+                    { q: 'التعبير الحقيقي يغلب استخدامه في:', opts: ['الشعر الغنائي', 'القوانين والحقائق العلمية', 'الخطب الحماسية', 'القصص الخيالية'], ans: 1, exp: 'العلم والقانون يحتاجان دقة اللفظ الحقيقي.' },
+                    { q: 'قولنا: "نسجتِ العنكبوتُ بيتَها"، تعبير:', opts: ['حقيقي', 'مجازي', 'استعارة', 'تورية'], ans: 0, exp: 'العنكبوت تنسج بيتها حقيقة.' },
+                    { q: 'قولنا: "نسجَ الشاعرُ قصيدةً رائعةً"، تعبير:', opts: ['حقيقي', 'مجازي', 'علمي', 'تاريخي'], ans: 1, exp: 'استعار النسج لتأليف الشعر.' },
+                    { q: 'قولنا: "اشتعلَ الرأسُ شيبًا"، تعبير:', opts: ['حقيقي', 'مجازي', 'مباشر', 'علمي'], ans: 1, exp: 'شبه انتشار الشيب باشتعال النار.' },
+                    { q: 'قولنا: "ابيضَّ شعرُ الرجلِ لكبر سنِّه"، تعبير:', opts: ['حقيقي', 'مجازي', 'استعارة', 'كناية'], ans: 0, exp: 'وصف حقيقي مباشر.' },
+                    { q: 'قولنا: "غرقَ الطالبُ في بحرِ العلمِ"، تعبير:', opts: ['حقيقي', 'مجازي', 'مباشر', 'جغرافي'], ans: 1, exp: 'شبه العلم بالبحر الواسع.' },
+                    { q: 'قولنا: "سبحَ السباحُ في البحرِ"، تعبير:', opts: ['حقيقي', 'مجازي', 'استعارة', 'تشبيه'], ans: 0, exp: 'السباحة في البحر حقيقة.' },
+                    { q: 'قولنا: "أشرقَ وجهُ الأمِّ فرحًا"، تعبير:', opts: ['حقيقي', 'مجازي', 'علمي', 'طبي'], ans: 1, exp: 'شبه الوجه بالشمس المشرقة.' },
+                    { q: 'قولنا: "فرحتِ الأمُّ بنجاحِ ابنِها"، تعبير:', opts: ['حقيقي', 'مجازي', 'استعارة', 'مجاز مرسل'], ans: 0, exp: 'تعبير حقيقي عن شعور الفرح.' },
+                    { q: 'أي الجمل الآتية تعبير مجازي؟', opts: ['سقطت أوراق الشجر في الخريف', 'تتساقط أحلام الكسول كأوراق الخريف', 'الخريف أحد فصول السنة', 'تعتدل الحرارة في الخريف'], ans: 1, exp: 'شبه ضياع الأحلام بتساقط الأوراق.' },
+                    { q: 'قولنا: "الأمُّ مدرسةٌ إذا أعددتَها"، تعبير:', opts: ['حقيقي', 'مجازي (تشبيه)', 'علمي', 'جغرافي'], ans: 1, exp: 'شبه الأم بالمدرسة في التربية.' },
+                    { q: 'الفرق الأساسي بين الحقيقة والمجاز يكمن في:', opts: ['عدد الكلمات', 'استعمال اللفظ في معناه الأصلي أو غير الأصلي', 'نوع الجملة اسمية أو فعلية', 'زمن الفعل'], ans: 1, exp: 'هذا هو جوهر التفريق البلاغي بينهما.' }
+                ],
+                essay: [
+                    { q: 'عرّف كلاً من التعبير الحقيقي والتعبير المجازي، موضحاً الفرق بينهما.', a: 'التعبير الحقيقي هو استعمال الألفاظ في معانيها الأصلية التي وضعت لها، بينما التعبير المجازي هو استعمال الألفاظ في غير معانيها الأصلية لعلاقة وقرينة، وهو يعتمد على الخيال والعاطفة.' },
+                    { q: 'حوّل التعبيرات الحقيقية الآتية إلى تعبيرات مجازية جميلة: (1) الربيع جميل. (2) الجندي شجاع.', a: '1. ابتسمَ الربيعُ وتزيّنتِ الأرضُ بأجمل حللها. 2. الجندي أسدٌ يزأر في الميدان.' },
+                    { q: 'حوّل التعبيرات المجازية الآتية إلى تعبيرات حقيقية: (1) تبكي السماء. (2) طار الخبر في المدينة.', a: '1. ينزل المطر من السماء. 2. انتشر الخبر بسرعة بين سكان المدينة.' },
+                    { q: 'ميز التعبير الحقيقي من المجازي فيما يلي: (أ) ألقى الخطيب كلمة مؤثرة. (ب) ألقى الخطيب دررًا من فمه.', a: '(أ) تعبير حقيقي (أو مجاز مرسل باعتبار الكلمة بمعنى الخطبة). (ب) تعبير مجازي (شبه الكلام البليغ بالدرر).' },
+                    { q: 'ما أثر التعبير المجازي في النفس وفي النص الأدبي؟', a: 'يجسد المعاني المجردة، ويشخص الجمادات، ويثير خيال القارئ، وينقل عاطفة الأديب بصدق وتأثير.' },
+                    { q: 'استخرج التعبير المجازي من البيت التالي واشرحه: "إذا الشعبُ يومًا أرادَ الحياةَ ** فلا بدَّ أن يستجيبَ القدرْ".', a: '"يستجيب القدر": تعبير مجازي حيث صور القدر إنساناً يسمع النداء ويستجيب له.' },
+                    { q: 'لماذا يفضل العلماء التعبير الحقيقي بينما يفضل الشعراء التعبير المجازي؟', a: 'لأن العلم يهدف إلى الدقة والوضوح وتحديد الحقائق دون لبس، أما الشعر فيهدف إلى التأثير الوجداني والإمتاع الفني.' },
+                    { q: 'هات كلمتين (البحر - القمر) واستخدم كلاً منهما مرة في تعبير حقيقي ومرة في تعبير مجازي.', a: 'البحر: أمواج البحر مرتفعة (حقيقي) / أخي بحر في الجود (مجازي). القمر: يظهر القمر ليلاً (حقيقي) / أطلّ القمر من الشرفة قاصداً الفتاة (مجازي).' },
+                    { q: 'ما المقصود بالقرينة في التعبير المجازي؟ وضح بمثال.', a: 'هي الدليل الذي يمنع إرادة المعنى الحقيقي، مثل كلمة (يفترس الأعداء) في قولنا "رأيت أسداً يفترس الأعداء"، فهي تمنع إرادة الحيوان.' },
+                    { q: 'اذكر علوم البلاغة الثلاثة وأين يقع مبحث الحقيقة والمجاز؟', a: 'علوم البلاغة: البيان، البديع، المعاني. ويقع الحقيقة والمجاز في مقدمة علم البيان.' }
+                ]
+            }
+        };
+
+        /* =========================================================================
+           3. مولّد المحتوى التلقائي للدروس قيد الاستكمال (حتى لا يظهر أي درس فارغاً)
+           ========================================================================= */
+        function getLessonContent(lessonId) {
+            if (LESSONS_DATA[lessonId]) {
+                return LESSONS_DATA[lessonId];
+            }
+            const meta = CURRICULUM_INDEX.find(item => item.id === lessonId);
+            const isNahw = meta.cat === 'nahw';
+            return {
+                title: meta.title,
+                subtitle: `وحدة ${meta.group} — ${isNahw ? 'قواعد النحو العربي التطبيقي' : 'علوم البلاغة والتذوق الأدبي'}`,
+                isPlaceholder: true,
+                explanation: `
+                    <div class="space-y-5">
+                        <div class="p-6 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center shrink-0 text-xl">
+                                <i class="fas fa-layer-group"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-extrabold text-lg text-amber-800 dark:text-amber-300 mb-1">هذا الدرس مدرج في الخطة الشاملة وجاهز للتعبئة!</h3>
+                                <p class="text-sm text-amber-900/80 dark:text-amber-200/80 leading-relaxed">
+                                    تم تجهيز الهيكل الكامل لدرس <strong>«${meta.title}»</strong> ضمن قسم <strong>${meta.group}</strong>. 
+                                    اطلب مني في الرسالة القادمة: <em>"أكمل حزمة دروس ${meta.group}"</em> وسأزودك فوراً بالشرح المفصل + الخريطة الذهنية + 10 بطاقات + 25 سؤال اختياري + 10 أسئلة مقالية لهذا الدرس ومجموعته بالكامل!
+                                </p>
+                            </div>
+                        </div>
+                        <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                            <h4 class="font-bold text-base mb-3 text-primary-600">محاور الدرس المقررة في الموسوعة:</h4>
+                            <ul class="space-y-2 text-sm text-slate-600 dark:text-slate-300">
+                                <li>• التعريف الدقيق والضابط القاعدي لدرس <strong>${meta.title}</strong>.</li>
+                                <li>• الحالات والأقسام والشروط التفصيلية مدعومة بالشواهد القرآنية والشعرية.</li>
+                                <li>• التنبيهات النحوية والبلاغية الدقيقة ومواضع الأسئلة في الامتحانات.</li>
+                                <li>• بنك أسئلة كامل مكون من <strong>25 سؤال اختيار من متعدد</strong> مع تعليل كل إجابة + <strong>10 أسئلة مقالية</strong> مجابة.</li>
+                            </ul>
+                        </div>
+                    </div>
+                `,
+                mindmap: {
+                    root: meta.title,
+                    branches: [
+                        { title: 'المحور الأول: التعريف والضابط', color: 'indigo', items: ['التعريف الاصطلاحي', 'الوظيفة داخل الجملة', 'العلاقة بالسياق'] },
+                        { title: 'المحور الثاني: الأقسام والأحكام', color: 'emerald', items: ['الأنواع الرئيسة', 'شروط العمل أو التحقق', 'الحكم الإعرابي / الأثر البلاغي'] },
+                        { title: 'المحور الثالث: الشواهد والتطبيق', color: 'amber', items: ['شواهد قرآنية وشعرية', 'نماذج إعرابية / تحليلية', 'تنبيهات الفروق الدقيقة'] }
+                    ]
+                },
+                flashcards: Array.from({ length: 10 }, (_, i) => ({
+                    q: `بطاقة مراجعة (${i + 1}/10) — ${meta.title}`,
+                    a: `موضع القاعدة والتطبيق رقم (${i + 1}) لدرس «${meta.title}» — سيُضاف المحتوى التفصيلي في حزمة التحديث القادمة.`
+                })),
+                mcqs: Array.from({ length: 25 }, (_, i) => ({
+                    q: `سؤال تدريبي (${i + 1}/25) حول درس «${meta.title}» (نموذج هيكلي جاهز للتعبئة):`,
+                    opts: ['الاختيار الأول (أ)', 'الاختيار الثاني (ب)', 'الاختيار الثالث (ج)', 'الاختيار الرابع (د)'],
+                    ans: 0,
+                    exp: `سيتم حقن نص السؤال والتعليل الكامل للدرس «${meta.title}» في الحزمة القادمة.`
+                })),
+                essay: Array.from({ length: 10 }, (_, i) => ({
+                    q: `سؤال مقالي تطبيقي (${i + 1}/10) على درس «${meta.title}»:`,
+                    a: `الإجابة النموذجية التفصيلية للسؤال (${i + 1}) ستُدرج ضمن حزمة درس «${meta.title}».`
+                }))
+            };
+        }
+
+        /* =========================================================================
+           4. بنك الامتحان الشامل (100 سؤال متنوع يغطي النحو والبلاغة)
+           ========================================================================= */
+        const COMPREHENSIVE_EXAM_POOL = [
+            { q: '1. الكلمة التي تدل على حدث مقترن بزمن هي:', opts: ['الاسم', 'الفعل', 'الحرف', 'المصدر'], ans: 1, cat: 'نحو' },
+            { q: '2. نوع كلمة (انتصار) في "انتصار الحق مؤكد":', opts: ['فعل ماضٍ', 'اسم (مصدر)', 'فعل أمر', 'حرف'], ans: 1, cat: 'نحو' },
+            { q: '3. علامة اسمية الضمير (التاء) في "فهمتُ":', opts: ['التنوين', 'دخول أل', 'الإسناد إليه', 'النداء'], ans: 2, cat: 'نحو' },
+            { q: '4. تاء التأنيث الساكنة تلحق:', opts: ['الماضي فقط', 'المضارع فقط', 'الأمر فقط', 'الاسم'], ans: 0, cat: 'نحو' },
+            { q: '5. إعراب (أبوك) في "أبوك رجل فاضل":', opts: ['مبتدأ مرفوع بالواو', 'مبتدأ مرفوع بالضمة', 'خبر مرفوع', 'فاعل'], ans: 0, cat: 'نحو' },
+            { q: '6. شرط إعراب الأسماء الخمسة بالحروف أن تكون:', opts: ['مفردة مكبرة مضافة لغير ياء المتكلم', 'مثناة', 'مضافة لياء المتكلم', 'مصغرة'], ans: 0, cat: 'نحو' },
+            { q: '7. مسوغ الابتداء بالنكرة في "في الدار ضيفٌ":', opts: ['الوصف', 'تقدم الخبر شبه جملة', 'السبق بنفي', 'الإضافة'], ans: 1, cat: 'نحو' },
+            { q: '8. نوع الخبر في "الحديقة أزهارها متفتحة":', opts: ['مفرد', 'جملة اسمية', 'جملة فعلية', 'شبه جملة'], ans: 1, cat: 'نحو' },
+            { q: '9. حكم تقديم الخبر في "أين المفرُّ؟":', opts: ['جائز', 'واجب لأن الخبر له الصدارة', 'ممتنع', 'قليل'], ans: 1, cat: 'نحو' },
+            { q: '10. الاسم بعد (لولا) في "لولا العلمُ لهلك الناس" يُعرب:', opts: ['مبتدأ خبره محذوف وجوباً', 'فاعل', 'اسم لولا', 'خبر'], ans: 0, cat: 'نحو' },
+            { q: '11. "كان الله غفورًا رحيمًا" — (كان) هنا:', opts: ['ناقصة ناسخة', 'تامة', 'زائدة', 'حرف'], ans: 0, cat: 'نحو' },
+            { q: '12. "اتقِ الله حيثما كنتَ" — (كنتَ) هنا:', opts: ['تامة والتاء فاعل', 'ناقصة', 'زائدة', 'حرف'], ans: 0, cat: 'نحو' },
+            { q: '13. حكم اقتران خبر (كاد) بـ (أن):', opts: ['يقل', 'يكثر', 'يجب', 'يمتنع'], ans: 0, cat: 'نحو' },
+            { q: '14. حكم اقتران خبر (عسى وأوشك) بـ (أن):', opts: ['يكثر', 'يقل', 'يمتنع', 'يجب'], ans: 0, cat: 'نحو' },
+            { q: '15. حكم اقتران خبر أفعال الشروع (بدأ، أخذ) بـ (أن):', opts: ['يمتنع', 'يجب', 'يكثر', 'يقل'], ans: 0, cat: 'نحو' },
+            { q: '16. تدخل (ما) الكافة على (إنّ) فتكفها عن العمل ما عدا:', opts: ['ليت (يجوز إعمالها وإهمالها)', 'لعل', 'كأن', 'لكن'], ans: 0, cat: 'نحو' },
+            { q: '17. نوع اسم (لا) في "لا طالبَ علمٍ مقصرٌ":', opts: ['مفرد', 'مضاف منصوب', 'شبيه بالمضاف', 'مبني'], ans: 1, cat: 'نحو' },
+            { q: '18. نوع اسم (لا) في "لا رجلَ في الدار":', opts: ['مفرد مبني على الفتح', 'مضاف', 'شبيه بالمضاف', 'معرب'], ans: 0, cat: 'نحو' },
+            { q: '19. الفعل (ظنّ) ينصب مفعولين أصلهما:', opts: ['المبتدأ والخبر', 'الفعل والفاعل', 'الحال وصاحبها', 'التمييز'], ans: 0, cat: 'نحو' },
+            { q: '20. الفعل (منح وأعطى) ينصب مفعولين:', opts: ['ليس أصلهما المبتدأ والخبر', 'أصلهما المبتدأ والخبر', 'مفعولاً واحداً', 'ثلاثة مفاعيل'], ans: 0, cat: 'نحو' },
+            { q: '21. يُبنى الفعل الماضي على السكون إذا اتصل به:', opts: ['تاء الفاعل أو نا الفاعلين أو نون النسوة', 'واو الجماعة', 'ألف الاثنين', 'تاء التأنيث'], ans: 0, cat: 'نحو' },
+            { q: '22. يُبنى الفعل الماضي على الضم إذا اتصل به:', opts: ['واو الجماعة', 'ألف الاثنين', 'تاء الفاعل', 'نون النسوة'], ans: 0, cat: 'نحو' },
+            { q: '23. يُبنى فعل الأمر على:', opts: ['ما يُجزم به مضارعه', 'الضمة دائماً', 'الفتحة دائماً', 'الكسرة'], ans: 0, cat: 'نحو' },
+            { q: '24. الفعل المضارع المتصل بنون النسوة يُبنى على:', opts: ['السكون', 'الفتح', 'الضم', 'حذف النون'], ans: 0, cat: 'نحو' },
+            { q: '25. الفعل المضارع المتصل بنون التوكيد المباشرة يُبنى على:', opts: ['الفتح', 'السكون', 'الضم', 'ثبوت النون'], ans: 0, cat: 'نحو' },
+            { q: '26. من أدوات نصب الفعل المضارع التي تشترط أن تُسبق بنفي أو طلب:', opts: ['فاء السببية', 'لن', 'كي', 'إذن'], ans: 0, cat: 'نحو' },
+            { q: '27. الفاء في "من يزرعْ الخيرَ فسيحصدُ السعادة" هي:', opts: ['فاء الجزاء (الواقعة في جواب الشرط)', 'فاء السببية', 'فاء العطف', 'استئنافية'], ans: 0, cat: 'نحو' },
+            { q: '28. حكم جزم المضارع في جواب الطلب "لا تدنُ من الأسد تسلمْ":', opts: ['جائز الجزم', 'واجب الجزم', 'ممتنع الجزم', 'واجب النصب'], ans: 0, cat: 'نحو' },
+            { q: '29. الأفعال الخمسة تُرفع بـ:', opts: ['ثبوت النون', 'الضمة', 'الواو', 'الألف'], ans: 0, cat: 'نحو' },
+            { q: '30. نائب المفعول المطلق في "سرتُ سريعًا" نوعه:', opts: ['صفته', 'مرادفه', 'عدده', 'آلته'], ans: 0, cat: 'نحو' },
+            { q: '31. المفعول لأجله في "أذاكرُ رغبةً في التفوق":', opts: ['رغبةً', 'أذاكر', 'التفوق', 'في'], ans: 0, cat: 'نحو' },
+            { q: '32. الواو في "سرتُ والنيلَ" هي:', opts: ['واو المعية', 'واو العطف', 'واو الحال', 'واو القسم'], ans: 0, cat: 'نحو' },
+            { q: '33. نوع الحال في "عاد الجيش وهو منتصر":', opts: ['جملة اسمية', 'مفردة', 'جملة فعلية', 'شبه جملة'], ans: 0, cat: 'نحو' },
+            { q: '34. تمييز الأعداد من (3 إلى 10) يكون:', opts: ['جمعًا مجرورًا', 'مفردًا منصوبًا', 'مفردًا مجرورًا', 'جمعًا منصوبًا'], ans: 0, cat: 'نحو' },
+            { q: '35. تمييز الأعداد من (11 إلى 99) يكون:', opts: ['مفردًا منصوبًا', 'جمعًا مجرورًا', 'مفردًا مجرورًا', 'مرفوعًا'], ans: 0, cat: 'نحو' },
+            { q: '36. تمييز المائة والألف ومضاعفاتهما يكون:', opts: ['مفردًا مجرورًا', 'مفردًا منصوبًا', 'جمعًا مجرورًا', 'جمعًا منصوبًا'], ans: 0, cat: 'نحو' },
+            { q: '37. "كم كتابًا قرأت؟" — نوع (كم) هنا:', opts: ['استفهامية', 'خبرية', 'موصولة', 'شرطية'], ans: 0, cat: 'نحو' },
+            { q: '38. حكم المنادى العلم المفرد والنكرة المقصودة:', opts: ['يُبنى على ما يُرفع به في محل نصب', 'معرب منصوب', 'مجرور', 'مرفوع لفظاً'], ans: 0, cat: 'نحو' },
+            { q: '39. الميم المشددة في (اللهم) عوض عن:', opts: ['أداة النداء المحذوفة (يا)', 'التنوين', 'الضمير', 'التأنيث'], ans: 0, cat: 'نحو' },
+            { q: '40. المستثنى بـ (إلا) في الكلام التام المثبت حكمه:', opts: ['واجب النصب', 'جائز النصب والبدل', 'حسب موقعه', 'مجرور'], ans: 0, cat: 'نحو' },
+            { q: '41. الاسم الواقع بعد (غير وسوى) يُعرب دائماً:', opts: ['مضافًا إليه مجرورًا', 'مستثنى منصوبًا', 'بدلاً', 'حالاً'], ans: 0, cat: 'نحو' },
+            { q: '42. المتعجب منه في صيغة "ما أجملَ السماءَ!" يُعرب:', opts: ['مفعولاً به منصوباً', 'فاعلاً', 'مبتدأ', 'خبراً'], ans: 0, cat: 'نحو' },
+            { q: '43. المتعجب منه في صيغة "أجمِلْ بالسماءِ!" يُعرب:', opts: ['فاعلاً مرفوعاً محلاً مجروراً لفظاً', 'مفعولاً به', 'مبتدأ', 'اسماً مجروراً فقط'], ans: 0, cat: 'نحو' },
+            { q: '44. المخصوص بالمدح مع (حبذا) حكم تأخيره:', opts: ['واجب التأخير', 'جائز التقديم', 'ممتنع', 'محذوف'], ans: 0, cat: 'نحو' },
+            { q: '45. الاسم المختص في "نحن العربَ نكرم الضيف" يُعرب:', opts: ['مفعولاً به لفعل محذوف وجوباً تقديره أخص', 'خبراً', 'بدلاً', 'نعتاً'], ans: 0, cat: 'نحو' },
+            { q: '46. "إياكَ والكسلَ" — أسلوب:', opts: ['تحذير', 'إغراء', 'اختصاص', 'تعجب'], ans: 0, cat: 'نحو' },
+            { q: '47. من ألفاظ التوكيد المعنوي:', opts: ['نفس، عين، كل، جميع، كلا، كلتا', 'هذا، هذه', 'نعم، بئس', 'إن، أن'], ans: 0, cat: 'نحو' },
+            { q: '48. نوع البدل في "أعجبني الكتابُ فكرتُه":', opts: ['بدل اشتمال', 'بدل مطابق', 'بدل بعض من كل', 'نعت'], ans: 0, cat: 'نحو' },
+            { q: '49. يُجر الممنوع من الصرف بالفتحة إذا كان:', opts: ['مجرداً من أل والإضافة', 'معرفاً بأل', 'مضافاً', 'منوناً'], ans: 0, cat: 'نحو' },
+            { q: '50. ما يُحذف من الاسم عند الإضافة:', opts: ['التنوين ونون المثنى ونون جمع المذكر السالم', 'الهمزة', 'الألف واللام فقط', 'تاء التأنيث'], ans: 0, cat: 'نحو' },
+            { q: '51. مصدر الفعل الرباعي (أكرمَ) هو:', opts: ['إكرام', 'تكريم', 'كرامة', 'مكرمة'], ans: 0, cat: 'نحو' },
+            { q: '52. مصدر الفعل الخماسي (تقدَّمَ) هو:', opts: ['تقدُّم', 'تقديم', 'إقدام', 'قدوم'], ans: 0, cat: 'نحو' },
+            { q: '53. المصدر الصناعي يُصاغ بزيادة:', opts: ['ياء مشددة وتاء مربوطة بشرط ألا يكون نعتاً', 'ميم زائدة', 'ألف ونون', 'واو ونون'], ans: 0, cat: 'نحو' },
+            { q: '54. اسم المرة من الفعل الثلاثي يُصاغ على وزن:', opts: ['فَعْلَة (بفتح الفاء)', 'فِعْلَة (بكسر الفاء)', 'مَفْعَل', 'فَاعِل'], ans: 0, cat: 'نحو' },
+            { q: '55. اسم الهيئة من الفعل الثلاثي يُصاغ على وزن:', opts: ['فِعْلَة (بكسر الفاء)', 'فَعْلَة', 'مُفْعَل', 'فَعُول'], ans: 0, cat: 'نحو' },
+            { q: '56. يُصاغ اسم الفاعل من غير الثلاثي على وزن:', opts: ['المضارع مع إبدال حرف المضارعة ميماً مضمومة وكسر ما قبل الآخر', 'مفعول', 'فاعل', 'أفعل'], ans: 0, cat: 'نحو' },
+            { q: '57. يُصاغ اسم المفعول من غير الثلاثي على وزن:', opts: ['المضارع مع إبدال حرف المضارعة ميماً مضمومة وفتح ما قبل الآخر', 'كسر ما قبل الآخر', 'فاعل', 'فعيل'], ans: 0, cat: 'نحو' },
+            { q: '58. معمول اسم المفعول يُعرب غالباً:', opts: ['نائب فاعل', 'فاعلاً', 'مفعولاً به أول', 'حالاً'], ans: 0, cat: 'نحو' },
+            { q: '59. حكم اسم التفضيل المقرون بـ (الـ) مثل "الأفضل":', opts: ['يطابق المفضل في النوع والعدد دائماً', 'يلزم الإفراد والتذكير', 'يجوز الوجهان', 'يُمنع من الصرف'], ans: 0, cat: 'نحو' },
+            { q: '60. الاسم المقصور (مثل: كبرى، مصطفى) تُقدّر عليه:', opts: ['جميع حركات الإعراب للتعذر', 'الضمة والكسرة للثقل', 'الفتحة فقط', 'لا تقدر عليه حركات'], ans: 0, cat: 'نحو' },
+            { q: '61. تُحذف ياء الاسم المنقوص (مثل: قاضٍ) في حالتي:', opts: ['الرفع والجر إذا كان نكرة غير مضاف', 'النصب فقط', 'التعريف بأل', 'الإضافة'], ans: 0, cat: 'نحو' },
+            { q: '62. نوع الهمزة في الاسم الممدود (سماء):', opts: ['منقلبة عن أصل (واو)', 'أصلية', 'زائدة للتأنيث', 'وصل'], ans: 0, cat: 'نحو' },
+            { q: '63. نوع الهمزة في الاسم الممدود (صحراء):', opts: ['زائدة للتأنيث', 'أصلية', 'منقلبة عن ياء', 'منقلبة عن واو'], ans: 0, cat: 'نحو' },
+            { q: '64. همزة الفعل الماضي الخماسي وأمره ومصدره همزة:', opts: ['وصل', 'قطع', 'متطرفة', 'ممدودة'], ans: 0, cat: 'نحو' },
+            { q: '65. الجملة الواقعة بعد النكرات المحضة تُعرب في محل:', opts: ['نعت', 'حال', 'مضاف إليه', 'خبر'], ans: 0, cat: 'نحو' },
+            { q: '66. الجملة الواقعة بعد المعارف تُعرب في محل:', opts: ['حال', 'نعت', 'مبتدأ', 'لا محل لها'], ans: 0, cat: 'نحو' },
+            { q: '67. الجملة الواقعة صلة للموصول:', opts: ['لا محل لها من الإعراب', 'في محل جر', 'في محل نصب', 'في محل رفع'], ans: 0, cat: 'نحو' },
+            { q: '68. أركان التشبيه الأربعة هي:', opts: ['المشبه، المشبه به، أداة التشبيه، وجه الشبه', 'المستعار منه والمستعار له', 'الخبر والإنشاء', 'الإيجاز والإطناب'], ans: 0, cat: 'بلاغة' },
+            { q: '69. التشبيه الذي حُذف منه الأداة ووجه الشبه معاً هو:', opts: ['التشبيه البليغ', 'التشبيه المفصل', 'التشبيه المجمل', 'التشبيه المؤكد'], ans: 0, cat: 'بلاغة' },
+            { q: '70. "العلمُ نورٌ" نوع التشبيه:', opts: ['بليغ', 'مفصل', 'تمثيلي', 'ضمني'], ans: 0, cat: 'بلاغة' },
+            { q: '71. التشبيه الذي يُفهم من مضمون الكلام دون أداة تشبيه هو:', opts: ['التشبيه الضمني', 'التشبيه المفصل', 'التشبيه المؤكد', 'التشبيه البليغ'], ans: 0, cat: 'بلاغة' },
+            { q: '72. سر جمال التشبيه عندما نشبه غير العاقل بالإنسان:', opts: ['التشخيص', 'التجسيم', 'التوضيح', 'التهويل'], ans: 0, cat: 'بلاغة' },
+            { q: '73. سر جمال التشبيه عندما نشبه المعنوي بالمادي:', opts: ['التجسيم', 'التشخيص', 'التوضيح', 'المبالغة'], ans: 0, cat: 'بلاغة' },
+            { q: '74. الاستعارة التي يُحذف فيها المشبه به ويُرمز له بشيء من لوازمه هي:', opts: ['الاستعارة المكنية', 'الاستعارة التصريحية', 'الكناية', 'المجاز المرسل'], ans: 0, cat: 'بلاغة' },
+            { q: '75. الاستعارة التي يُصرَّح فيها بلفظ المشبه به ويُحذف المشبه هي:', opts: ['الاستعارة التصريحية', 'الاستعارة المكنية', 'التشبيه البليغ', 'الازدواج'], ans: 0, cat: 'بلاغة' },
+            { q: '76. "واعتصموا بحبل الله" — كلمة (حبل) فيها:', opts: ['استعارة تصريحية (شبه الدين بالحبل)', 'استعارة مكنية', 'تشبيه مفصل', 'طباق'], ans: 0, cat: 'بلاغة' },
+            { q: '77. سر جمال الكناية دائماً:', opts: ['الإتيان بالمعنى مصحوباً بالدليل عليه في إيجاز وتجسيم', 'التشخيص', 'الجرس الموسيقي', 'التوكيد فقط'], ans: 0, cat: 'بلاغة' },
+            { q: '78. "ألقى العدو سلاحه" — كناية عن:', opts: ['صفة الاستسلام', 'موصوف', 'نسبة', 'الشجاعة'], ans: 0, cat: 'بلاغة' },
+            { q: '79. "أرسلنا عيونًا لمراقبة العدو" — مجاز مرسل علاقته:', opts: ['الجزئية', 'الكلية', 'السببية', 'المحلية'], ans: 0, cat: 'بلاغة' },
+            { q: '80. "واسأل القرية" — مجاز مرسل علاقته:', opts: ['المحلية', 'الحالية', 'الآلية', 'الاعتبار ما كان'], ans: 0, cat: 'بلاغة' },
+            { q: '81. سر جمال المجاز المرسل:', opts: ['الإيجاز والدقة في اختيار العلاقة', 'التشخيص', 'الموسيقى', 'التوضيح فقط'], ans: 0, cat: 'بلاغة' },
+            { q: '82. الجمع بين الكلمة ونفيها (يعلمون / لا يعلمون) يسمى:', opts: ['طباق سلب', 'طباق إيجاب', 'مقابلة', 'جناس تام'], ans: 0, cat: 'بلاغة' },
+            { q: '83. الجمع بين معنيين متقابلين أو أكثر على الترتيب يسمى:', opts: ['المقابلة', 'الطباق', 'التورية', 'الالتفات'], ans: 0, cat: 'بلاغة' },
+            { q: '84. اتفاق الكلمتين في اللفظ واختلافهما في المعنى يسمى:', opts: ['الجناس التام', 'الجناس الناقص', 'السجع', 'التصريع'], ans: 0, cat: 'بلاغة' },
+            { q: '85. لفظ له معنيان: قريب غير مقصود وبعيد هو المقصود:', opts: ['التورية', 'الجناس', 'الالتفات', 'مراعاة النظير'], ans: 0, cat: 'بلاغة' },
+            { q: '86. اتفاق فواصل الجمل النثرية في الحرف الأخير يسمى:', opts: ['السجع', 'التصريع', 'حسن التقسيم', 'الازدواج'], ans: 0, cat: 'بلاغة' },
+            { q: '87. اتفاق نهاية شطري البيت الأول في القصيدة يسمى:', opts: ['التصريع', 'السجع', 'الازدواج', 'التضمين'], ans: 0, cat: 'بلاغة' },
+            { q: '88. الانتقال من ضمير إلى ضمير آخر والمقصود واحد يسمى:', opts: ['الالتفات', 'مراعاة النظير', 'التورية', 'الإطناب'], ans: 0, cat: 'بلاغة' },
+            { q: '89. الجمع بين الشيء وما يناسبه في المعنى دون تضاد (الشمس والقمر والنجوم):', opts: ['مراعاة النظير', 'الطباق', 'المقابلة', 'الجناس'], ans: 0, cat: 'بلاغة' },
+            { q: '90. الأسلوب الذي يحتمل الصدق والكذب لذاته هو:', opts: ['الأسلوب الخبري', 'الأسلوب الإنشائي', 'أسلوب القصر', 'التعجب'], ans: 0, cat: 'بلاغة' },
+            { q: '91. من أساليب الإنشاء الطلبي:', opts: ['الأمر، النهي، الاستفهام، التمني، النداء', 'التعجب، القسم، المدح', 'التوكيد', 'الشرط'], ans: 0, cat: 'بلاغة' },
+            { q: '92. من أساليب الإنشاء غير الطلبي:', opts: ['التعجب، المدح والذم، القسم، الرجاء، كم الخبرية', 'الأمر والنهي', 'الاستفهام والنداء', 'التمني'], ans: 0, cat: 'بلاغة' },
+            { q: '93. "وما محمدٌ إلا رسولٌ" — وسيلة القصر هنا:', opts: ['النفي والاستثناء', 'إنما', 'التقديم والتأخير', 'العطف بـ بل'], ans: 0, cat: 'بلاغة' },
+            { q: '94. "إياكَ نعبدُ" — وسيلة القصر هنا:', opts: ['تقديم ما حقه التأخير (المفعول به)', 'إنما', 'النفي والاستثناء', 'تعريف الطرفين'], ans: 0, cat: 'بلاغة' },
+            { q: '95. الغرض البلاغي لأسلوب القصر دائماً:', opts: ['التخصيص والتوكيد', 'التشخيص', 'التجسيم', 'الموسيقى'], ans: 0, cat: 'بلاغة' },
+            { q: '96. التعبير عن المعاني الكثيرة بألفاظ قليلة مع الإبانة يسمى:', opts: ['إيجاز القصر', 'إيجاز الحذف', 'الإطناب', 'التذييل'], ans: 0, cat: 'بلاغة' },
+            { q: '97. "حافظوا على الصلوات والصلاة الوسطى" — نوع الإطناب:', opts: ['ذكر الخاص بعد العام', 'ذكر العام بعد الخاص', 'الترادف', 'الاعتراض'], ans: 0, cat: 'بلاغة' },
+            { q: '98. عناصر التجربة الشعرية الثلاثة هي:', opts: ['الوجدان، الفكر، الصور التعبيرية', 'الوزن والقافية والروي', 'المبتدأ والخبر والفاعل', 'التشبيه والاستعارة والكناية'], ans: 0, cat: 'بلاغة' },
+            { q: '99. تتحقق الوحدة الفنية في القصيدة بـ:', opts: ['وحدة الموضوع، وحدة الجو النفسي، وترابط الأفكار', 'تعدد الأغراض', 'التصريع في المطلع', 'كثرة المحسنات'], ans: 0, cat: 'بلاغة' },
+            { q: '100. إذا طغى الفكر على الوجدان في القصيدة:', opts: ['جفت القصيدة وفقدت روح الشعر وصارت نظماً ذهنياً', 'زادت روعتها', 'تحققت الوحدة الفنية', 'قويت الموسيقى'], ans: 0, cat: 'بلاغة' }
+        ];
+
+        /* =========================================================================
+           5. إدارة الحالة (State Management) والتخزين المحلي
+           ========================================================================= */
+        let state = {
+            currentCategory: 'all',
+            searchQuery: '',
+            activeLessonId: null,
+            activeTab: 'explanation', // explanation | mindmap | flashcards | mcq | essay
+            fontSize: 16,
+            completedLessons: JSON.parse(localStorage.getItem('bayan_completed') || '[]'),
+            favorites: JSON.parse(localStorage.getItem('bayan_favorites') || '[]'),
+            cardIndex: 0,
+            cardFlipped: false,
+            mcqAnswers: {},
+            examAnswers: {},
+            examSubmitted: false
+        };
+
+        /* =========================================================================
+           6. تهيئة التطبيق وعرض القوائم
+           ========================================================================= */
+        window.onload = function() {
+            initTheme();
+            renderSidebarList();
+            updateOverallProgress();
+            showDashboard();
+
+            // أحداث البحث
+            document.getElementById('lessonSearch').addEventListener('input', (e) => {
+                state.searchQuery = e.target.value.trim();
+                renderSidebarList();
+            });
+
+            // زر القائمة الجانبية للهاتف
+            document.getElementById('sidebarToggle').addEventListener('click', toggleSidebar);
+
+            // زر تبديل الوضع الليلي
+            document.getElementById('themeToggle').addEventListener('click', () => {
+                document.documentElement.classList.toggle('dark');
+                localStorage.setItem('bayan_theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+            });
+        };
+
+        function initTheme() {
+            const saved = localStorage.getItem('bayan_theme');
+            if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            }
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            sidebar.classList.toggle('translate-x-full');
+            overlay.classList.toggle('hidden');
+        }
+
+        function changeFontSize(delta) {
+            state.fontSize = Math.min(22, Math.max(14, state.fontSize + delta));
+            document.getElementById('mainContent').style.fontSize = state.fontSize + 'px';
+            showToast(`حجم الخط: ${state.fontSize}px`);
+        }
+
+        function showToast(msg, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `px-4 py-3 rounded-xl shadow-lg text-sm font-bold text-white flex items-center gap-2 transition-all transform translate-y-2 opacity-0 ${
+                type === 'success' ? 'bg-emerald-600' : type === 'warning' ? 'bg-amber-600' : 'bg-slate-800 dark:bg-primary-600'
+            }`;
+            toast.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-info-circle'}"></i><span>${msg}</span>`;
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+            setTimeout(() => {
+                toast.classList.add('opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 2500);
+        }
+
+        function filterCategory(cat) {
+            state.currentCategory = cat;
+            ['all', 'nahw', 'balagha'].forEach(c => {
+                const btn = document.getElementById(`cat-${c}`);
+                if (c === cat) {
+                    btn.className = 'py-1.5 rounded-lg bg-white dark:bg-slate-700 text-primary-600 dark:text-white shadow-sm transition';
+                } else {
+                    btn.className = 'py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 transition';
+                }
+            });
+            renderSidebarList();
+        }
+
+        function renderSidebarList() {
+            const container = document.getElementById('lessonsListContainer');
+            const filtered = CURRICULUM_INDEX.filter(lesson => {
+                const matchCat = state.currentCategory === 'all' || lesson.cat === state.currentCategory;
+                const matchSearch = lesson.title.includes(state.searchQuery) || lesson.group.includes(state.searchQuery);
+                return matchCat && matchSearch;
+            });
+
+            // تجميع الدروس حسب الباب العلمي
+            const groups = {};
+            filtered.forEach(item => {
+                if (!groups[item.group]) groups[item.group] = [];
+                groups[item.group].push(item);
+            });
+
+            if (Object.keys(groups).length === 0) {
+                container.innerHTML = `<div class="text-center py-8 text-slate-400 text-sm">لا توجد دروس مطابقة للبحث</div>`;
+                return;
+            }
+
+            let html = '';
+            for (const [groupName, lessons] of Object.entries(groups)) {
+                const isNahw = lessons[0].cat === 'nahw';
+                html += `
+                    <div class="space-y-1">
+                        <div class="px-2 py-1 text-[11px] font-extrabold uppercase tracking-wider flex items-center justify-between ${isNahw ? 'text-primary-600 dark:text-primary-400' : 'text-amber-600 dark:text-amber-400'}">
+                            <span>${groupName}</span>
+                            <span class="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded text-[10px]">${lessons.length}</span>
+                        </div>
+                        <div class="space-y-1">
+                            ${lessons.map(l => {
+                                const isActive = state.activeLessonId === l.id;
+                                const isDone = state.completedLessons.includes(l.id);
+                                return `
+                                    <button onclick="openLesson('${l.id}')" class="w-full text-right px-3 py-2.5 rounded-xl text-xs font-bold flex items-center justify-between gap-2 transition ${
+                                        isActive 
+                                        ? 'bg-primary-600 text-white shadow-md shadow-primary-500/20' 
+                                        : 'hover:bg-slate-100 dark:hover:bg-slate-800/80 text-slate-700 dark:text-slate-300'
+                                    }">
+                                        <span class="truncate leading-relaxed">${l.title}</span>
+                                        <div class="flex items-center gap-1.5 shrink-0">
+                                            ${l.ready ? `<span class="w-2 h-2 rounded-full ${isActive ? 'bg-white' : 'bg-emerald-500'}" title="محتوى كامل جاهز"></span>` : ''}
+                                            ${isDone ? `<i class="fas fa-check-circle ${isActive ? 'text-white' : 'text-emerald-500'}"></i>` : ''}
+                                        </div>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+            container.innerHTML = html;
+        }
+
+        function updateOverallProgress() {
+            const total = CURRICULUM_INDEX.length;
+            const done = state.completedLessons.length;
+            const pct = Math.round((done / total) * 100);
+            document.getElementById('overallProgressText').textContent = `${pct}% (${done}/${total})`;
+            document.getElementById('overallProgressBar').style.width = `${pct}%`;
+        }
+
+        /* =========================================================================
+           7. شاشة البداية ولوحة التحكم (Dashboard)
+           ========================================================================= */
+        function showDashboard() {
+            state.activeLessonId = null;
+            renderSidebarList();
+            const main = document.getElementById('mainContent');
+            const readyCount = CURRICULUM_INDEX.filter(l => l.ready).length;
+
+            main.innerHTML = `
+                <div class="space-y-8 animate-fadeIn">
+                    <!-- بطاقة الترحيب البصرية -->
+                    <div class="relative overflow-hidden rounded-3xl bg-gradient-to-bl from-primary-700 via-indigo-800 to-slate-900 text-white p-6 sm:p-10 shadow-xl">
+                        <div class="relative z-10 max-w-2xl space-y-4">
+                            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-amber-300 text-xs font-bold backdrop-blur-xs">
+                                <i class="fas fa-sparkles"></i> الموسوعة التفاعلية الشاملة
+                            </span>
+                            <h2 class="text-2xl sm:text-4xl font-black leading-tight">أتقن قواعد النحو وعلوم البلاغة العربية بأسلوب تفاعلي متكامل</h2>
+                            <p class="text-indigo-100 text-sm sm:text-base leading-relaxed">
+                                فهرس كامل يضم <strong>79 درساً في النحو</strong> و<strong>33 درساً في البلاغة</strong> بدون تكرار، مدعوماً بالشرح التفصيلي، الخرائط الذهنية، البطاقات القلّابة، بنوك الأسئلة، والامتحان الشامل المكون من 100 سؤال.
+                            </p>
+                            <div class="pt-2 flex flex-wrap gap-3">
+                                <button onclick="openLesson('n1')" class="px-5 py-3 rounded-xl bg-white text-primary-700 font-extrabold text-sm hover:bg-indigo-50 transition shadow-lg">
+                                    <i class="fas fa-play ml-2"></i> ابدأ من الدرس الأول
+                                </button>
+                                <button onclick="openComprehensiveExam()" class="px-5 py-3 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-sm hover:bg-amber-400 transition shadow-lg">
+                                    <i class="fas fa-award ml-2"></i> الامتحان الشامل (100 سؤال)
+                                </button>
+                            </div>
+                        </div>
+                        <i class="fas fa-book-quran absolute -left-8 -bottom-8 text-[180px] text-white/5 pointer-events-none"></i>
+                    </div>
+
+                    <!-- بطاقات الإحصائيات -->
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+                            <div class="w-10 h-10 rounded-xl bg-primary-100 dark:bg-primary-900/40 text-primary-600 flex items-center justify-center mb-3"><i class="fas fa-spell-check"></i></div>
+                            <div class="text-2xl font-black">79 درسًا</div>
+                            <div class="text-xs text-slate-500 font-bold mt-1">قواعد النحو والإملاء</div>
+                        </div>
+                        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+                            <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-600 flex items-center justify-center mb-3"><i class="fas fa-feather"></i></div>
+                            <div class="text-2xl font-black">33 درسًا</div>
+                            <div class="text-xs text-slate-500 font-bold mt-1">البيان والبديع والمعاني</div>
+                        </div>
+                        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 flex items-center justify-center mb-3"><i class="fas fa-check-double"></i></div>
+                            <div class="text-2xl font-black">${readyCount} دروس</div>
+                            <div class="text-xs text-slate-500 font-bold mt-1">مكتملة 100% حالياً (قابلة للتوسع)</div>
+                        </div>
+                        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+                            <div class="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-900/40 text-rose-600 flex items-center justify-center mb-3"><i class="fas fa-trophy"></i></div>
+                            <div class="text-2xl font-black">100 سؤال</div>
+                            <div class="text-xs text-slate-500 font-bold mt-1">الامتحان الشامل الفوري</div>
+                        </div>
+                    </div>
+
+                    <!-- الدروس المكتملة بالكامل الجاهزة للدراسة الفورية -->
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-lg font-extrabold flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                                الدروس الجاهزة بمحتواها الكامل الآن (شرح + خريطة + 10 بطاقات + 35 سؤال)
+                            </h3>
+                        </div>
+                        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            ${CURRICULUM_INDEX.filter(l => l.ready).map(l => `
+                                <div onclick="openLesson('${l.id}')" class="cursor-pointer p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-primary-500 transition shadow-xs group">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${l.cat === 'nahw' ? 'bg-primary-50 text-primary-700 dark:bg-primary-950 dark:text-primary-300' : 'bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300'}">
+                                            ${l.cat === 'nahw' ? 'النحو' : 'البلاغة'}
+                                        </span>
+                                        <span class="text-xs font-bold text-emerald-600"><i class="fas fa-check-circle ml-1"></i>مكتمل</span>
+                                    </div>
+                                    <h4 class="font-extrabold text-base group-hover:text-primary-600 transition">${l.title}</h4>
+                                    <p class="text-xs text-slate-500 mt-1">${l.group}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        /* =========================================================================
+           8. عرض الدرس التفاعلي بجميع تبويباته الخمسة
+           ========================================================================= */
+        function openLesson(lessonId) {
+            state.activeLessonId = lessonId;
+            state.activeTab = 'explanation';
+            state.cardIndex = 0;
+            state.cardFlipped = false;
+            state.mcqAnswers = {};
+
+            // إغلاق القائمة الجانبية على الموبايل عند الاختيار
+            if (window.innerWidth < 1024) {
+                const sidebar = document.getElementById('sidebar');
+                if (!sidebar.classList.contains('translate-x-full')) {
+                    toggleSidebar();
+                }
+            }
+
+            renderSidebarList();
+            renderLessonView();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function switchLessonTab(tab) {
+            state.activeTab = tab;
+            renderLessonView();
+        }
+
+        function toggleCompleteLesson(lessonId) {
+            const idx = state.completedLessons.indexOf(lessonId);
+            if (idx === -1) {
+                state.completedLessons.push(lessonId);
+                showToast('أحسنت! تم تسجيل إتمام الدرس بنجاح', 'success');
+            } else {
+                state.completedLessons.splice(idx, 1);
+                showToast('تم إلغاء علامة الإتمام');
+            }
+            localStorage.setItem('bayan_completed', JSON.stringify(state.completedLessons));
+            updateOverallProgress();
+            renderSidebarList();
+            renderLessonView();
+        }
+
+        function renderLessonView() {
+            const meta = CURRICULUM_INDEX.find(l => l.id === state.activeLessonId);
+            const data = getLessonContent(state.activeLessonId);
+            const isDone = state.completedLessons.includes(state.activeLessonId);
+            const main = document.getElementById('mainContent');
+
+            const tabs = [
+                { id: 'explanation', label: 'الشرح والأمثلة', icon: 'fa-book-open' },
+                { id: 'mindmap', label: 'الخريطة الذهنية', icon: 'fa-project-diagram' },
+                { id: 'flashcards', label: 'بطاقات التعلم (10)', icon: 'fa-clone' },
+                { id: 'mcq', label: 'اختيار من متعدد (25)', icon: 'fa-list-check' },
+                { id: 'essay', label: 'أسئلة مقالية (10)', icon: 'fa-pen-fancy' }
+            ];
+
+            main.innerHTML = `
+                <div class="space-y-6">
+                    <!-- رأس الدرس -->
+                    <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <div class="flex items-center gap-2 text-xs font-bold mb-2">
+                                <span class="px-2.5 py-1 rounded-lg ${meta.cat === 'nahw' ? 'bg-primary-100 text-primary-700 dark:bg-primary-900/50 dark:text-primary-300' : 'bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300'}">
+                                    ${meta.cat === 'nahw' ? 'قسم النحو' : 'قسم البلاغة'}
+                                </span>
+                                <span class="text-slate-400">•</span>
+                                <span class="text-slate-500">${meta.group}</span>
+                            </div>
+                            <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">${data.title}</h2>
+                            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">${data.subtitle}</p>
+                        </div>
+
+                        <button onclick="toggleCompleteLesson('${meta.id}')" class="px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition shrink-0 ${
+                            isDone 
+                            ? 'bg-emerald-600 text-white shadow-md shadow-emerald-500/20' 
+                            : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-950'
+                        }">
+                            <i class="fas ${isDone ? 'fa-check-circle' : 'fa-circle-check'}"></i>
+                            <span>${isDone ? 'تم إتقان الدرس' : 'تحديد كمكتمل'}</span>
+                        </button>
+                    </div>
+
+                    <!-- شريط التنقل بين أقسام الدرس (5 تبويبات) -->
+                    <div class="flex overflow-x-auto gap-2 pb-1 no-scrollbar">
+                        ${tabs.map(t => `
+                            <button onclick="switchLessonTab('${t.id}')" class="px-4 py-3 rounded-2xl font-bold text-xs sm:text-sm flex items-center gap-2 whitespace-nowrap transition ${
+                                state.activeTab === t.id
+                                ? 'bg-primary-600 text-white shadow-lg shadow-primary-500/25'
+                                : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-primary-400'
+                            }">
+                                <i class="fas ${t.icon}"></i>
+                                <span>${t.label}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <!-- محتوى التبويب النشط -->
+                    <div id="tabBody">
+                        ${renderActiveTabContent(data)}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderActiveTabContent(data) {
+            switch (state.activeTab) {
+                case 'explanation':
+                    return `<div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">${data.explanation}</div>`;
+
+                case 'mindmap':
+                    return renderMindMap(data.mindmap);
+
+                case 'flashcards':
+                    return renderFlashcards(data.flashcards);
+
+                case 'mcq':
+                    return renderMCQs(data.mcqs);
+
+                case 'essay':
+                    return renderEssay(data.essay);
+            }
+        }
+
+        /* =========================================================================
+           9. عارض الخرائط الذهنية التفاعلية (Mind Map)
+           ========================================================================= */
+        function renderMindMap(mm) {
+            return `
+                <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-8">
+                    <div class="text-center">
+                        <span class="text-xs font-bold text-primary-600 dark:text-primary-400 uppercase tracking-wider">التلخيص البصري المركز</span>
+                        <div class="mt-3 inline-block px-8 py-4 rounded-2xl bg-gradient-to-l from-primary-600 to-indigo-700 text-white font-black text-lg sm:text-xl shadow-xl shadow-primary-500/25">
+                            ${mm.root}
+                        </div>
+                    </div>
+
+                    <!-- الفروع -->
+                    <div class="grid md:grid-cols-${Math.min(mm.branches.length, 3)} gap-5 relative">
+                        ${mm.branches.map(b => `
+                            <div class="mindmap-node p-5 rounded-2xl bg-slate-50 dark:bg-slate-950 border-2 border-${b.color}-500/40 shadow-xs">
+                                <div class="px-3.5 py-2 rounded-xl bg-${b.color}-500/15 text-${b.color}-700 dark:text-${b.color}-300 font-extrabold text-sm mb-4 flex items-center gap-2">
+                                    <i class="fas fa-sitemap"></i>
+                                    <span>${b.title}</span>
+                                </div>
+                                <ul class="space-y-2.5">
+                                    ${b.items.map(item => `
+                                        <li class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm font-semibold flex items-start gap-2">
+                                            <span class="w-2 h-2 rounded-full bg-${b.color}-500 mt-1.5 shrink-0"></span>
+                                            <span>${item}</span>
+                                        </li>
+                                    `).join('')}
+                                </ul>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        /* =========================================================================
+           10. نظام بطاقات التعلم القلّابة (10 Flashcards)
+           ========================================================================= */
+        function renderFlashcards(cards) {
+            const card = cards[state.cardIndex];
+            return `
+                <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col items-center space-y-6">
+                    <div class="w-full flex items-center justify-between text-xs font-bold text-slate-500">
+                        <span>اضغط على البطاقة لقلبها ومشاهدة الإجابة</span>
+                        <span class="px-3 py-1 rounded-full bg-primary-50 dark:bg-primary-950 text-primary-600 dark:text-primary-300">بطاقة ${state.cardIndex + 1} من ${cards.length}</span>
+                    </div>
+
+                    <!-- البطاقة ثلاثية الأبعاد -->
+                    <div onclick="flipCard()" class="w-full max-w-xl h-64 sm:h-72 perspective-1000 cursor-pointer select-none">
+                        <div class="relative w-full h-full transform-style-3d ${state.cardFlipped ? 'rotate-y-180' : ''}">
+                            <!-- الوجه الأمامي (السؤال) -->
+                            <div class="absolute inset-0 backface-hidden rounded-3xl bg-gradient-to-br from-primary-600 to-indigo-800 text-white p-6 sm:p-8 flex flex-col items-center justify-center text-center shadow-xl">
+                                <span class="px-3 py-1 rounded-full bg-white/15 text-xs font-bold mb-4">السؤال / المفهوم</span>
+                                <p class="text-lg sm:text-xl font-extrabold leading-relaxed">${card.q}</p>
+                                <span class="mt-6 text-xs text-indigo-200 flex items-center gap-1"><i class="fas fa-sync-alt"></i> انقر للقلب</span>
+                            </div>
+
+                            <!-- الوجه الخلفي (الإجابة) -->
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 rounded-3xl bg-gradient-to-br from-emerald-600 to-teal-800 text-white p-6 sm:p-8 flex flex-col items-center justify-center text-center shadow-xl">
+                                <span class="px-3 py-1 rounded-full bg-white/15 text-xs font-bold mb-4">الإجابة النموذجية</span>
+                                <p class="text-base sm:text-lg font-bold leading-relaxed">${card.a}</p>
+                                <span class="mt-6 text-xs text-emerald-200 flex items-center gap-1"><i class="fas fa-sync-alt"></i> انقر للعودة</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- أزرار التنقل بين البطاقات -->
+                    <div class="flex items-center gap-3">
+                        <button onclick="prevCard(${cards.length})" class="px-5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-sm hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                            <i class="fas fa-arrow-right ml-1"></i> السابقة
+                        </button>
+                        <button onclick="flipCard()" class="px-5 py-2.5 rounded-xl bg-primary-100 dark:bg-primary-900/40 text-primary-700 dark:text-primary-300 font-bold text-sm">
+                            اقلب البطاقة
+                        </button>
+                        <button onclick="nextCard(${cards.length})" class="px-5 py-2.5 rounded-xl bg-primary-600 text-white font-bold text-sm hover:bg-primary-700 transition">
+                            التالية <i class="fas fa-arrow-left mr-1"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function flipCard() {
+            state.cardFlipped = !state.cardFlipped;
+            renderLessonView();
+        }
+        function nextCard(total) {
+            state.cardIndex = (state.cardIndex + 1) % total;
+            state.cardFlipped = false;
+            renderLessonView();
+        }
+        function prevCard(total) {
+            state.cardIndex = (state.cardIndex - 1 + total) % total;
+            state.cardFlipped = false;
+            renderLessonView();
+        }
+
+        /* =========================================================================
+           11. بنك الأسئلة الاختيارية التفاعلي (25 سؤال لكل درس)
+           ========================================================================= */
+        function renderMCQs(mcqs) {
+            const answeredCount = Object.keys(state.mcqAnswers).length;
+            let correctCount = 0;
+            Object.entries(state.mcqAnswers).forEach(([qIdx, optIdx]) => {
+                if (mcqs[qIdx] && mcqs[qIdx].ans === optIdx) correctCount++;
+            });
+
+            return `
+                <div class="space-y-4">
+                    <!-- شريط النتيجة الفورية -->
+                    <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 sticky top-16 z-10 shadow-xs">
+                        <div class="text-sm font-extrabold">
+                            تمت الإجابة على: <span class="text-primary-600">${answeredCount} / ${mcqs.length}</span>
+                            <span class="mx-2 text-slate-300">|</span>
+                            الإجابات الصحيحة: <span class="text-emerald-600">${correctCount}</span>
+                        </div>
+                        <button onclick="resetLessonMCQs()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold hover:bg-rose-50 hover:text-rose-600 transition">
+                            <i class="fas fa-redo ml-1"></i> إعادة المحاولة
+                        </button>
+                    </div>
+
+                    ${mcqs.map((item, qIdx) => {
+                        const userAns = state.mcqAnswers[qIdx];
+                        const isAnswered = userAns !== undefined;
+                        return `
+                            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+                                <div class="font-extrabold text-sm sm:text-base flex items-start gap-2.5">
+                                    <span class="px-2.5 py-0.5 rounded-lg bg-primary-100 dark:bg-primary-900/40 text-primary-700 dark:text-primary-300 text-xs shrink-0 mt-0.5">${qIdx + 1}</span>
+                                    <span>${item.q}</span>
+                                </div>
+                                <div class="grid sm:grid-cols-2 gap-2.5 pt-1">
+                                    ${item.opts.map((opt, oIdx) => {
+                                        let btnStyle = 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 hover:border-primary-400';
+                                        if (isAnswered) {
+                                            if (oIdx === item.ans) {
+                                                btnStyle = 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500 text-emerald-800 dark:text-emerald-200 font-bold';
+                                            } else if (oIdx === userAns && userAns !== item.ans) {
+                                                btnStyle = 'bg-rose-50 dark:bg-rose-950/60 border-rose-500 text-rose-800 dark:text-rose-200';
+                                            }
+                                        }
+                                        return `
+                                            <button onclick="selectLessonMCQ(${qIdx}, ${oIdx})" class="p-3 rounded-xl border text-right text-xs sm:text-sm transition flex items-center justify-between ${btnStyle}">
+                                                <span>${opt}</span>
+                                                ${isAnswered && oIdx === item.ans ? '<i class="fas fa-check-circle text-emerald-600"></i>' : ''}
+                                                ${isAnswered && oIdx === userAns && userAns !== item.ans ? '<i class="fas fa-times-circle text-rose-600"></i>' : ''}
+                                            </button>
+                                        `;
+                                    }).join('')}
+                                </div>
+                                ${isAnswered ? `
+                                    <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs text-slate-700 dark:text-slate-300 flex items-start gap-2">
+                                        <i class="fas fa-info-circle text-primary-500 mt-0.5"></i>
+                                        <span><strong>التعليل:</strong> ${item.exp}</span>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        function selectLessonMCQ(qIdx, oIdx) {
+            if (state.mcqAnswers[qIdx] !== undefined) return;
+            state.mcqAnswers[qIdx] = oIdx;
+            renderLessonView();
+        }
+
+        function resetLessonMCQs() {
+            state.mcqAnswers = {};
+            renderLessonView();
+        }
+
+        /* =========================================================================
+           12. الأسئلة المقالية التطبيقية (10 أسئلة لكل درس)
+           ========================================================================= */
+        function renderEssay(essays) {
+            return `
+                <div class="space-y-4">
+                    ${essays.map((item, idx) => `
+                        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+                            <div class="font-extrabold text-sm sm:text-base flex items-start gap-2.5">
+                                <span class="px-2.5 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 text-xs shrink-0 mt-0.5">س ${idx + 1}</span>
+                                <span>${item.q}</span>
+                            </div>
+                            <textarea rows="2" placeholder="اكتب محاولتك هنا للتدريب الذاتي قبل إظهار الإجابة..." class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm outline-none focus:border-primary-500"></textarea>
+                            <div>
+                                <button onclick="document.getElementById('essay-ans-${idx}').classList.toggle('hidden')" class="px-4 py-2 rounded-xl bg-primary-50 dark:bg-primary-950/60 text-primary-700 dark:text-primary-300 font-bold text-xs hover:bg-primary-100 transition">
+                                    <i class="fas fa-eye ml-1"></i> إظهار / إخفاء الإجابة النموذجية
+                                </button>
+                                <div id="essay-ans-${idx}" class="hidden mt-3 p-4 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/50 text-xs sm:text-sm leading-relaxed text-emerald-950 dark:text-emerald-200">
+                                    <strong>الإجابة النموذجية:</strong> ${item.a}
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        /* =========================================================================
+           13. الامتحان الشامل الكبير (100 سؤال في النحو والبلاغة)
+           ========================================================================= */
+        function openComprehensiveExam() {
+            state.activeLessonId = 'exam';
+            renderSidebarList();
+            renderComprehensiveExamView();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderComprehensiveExamView() {
+            const main = document.getElementById('mainContent');
+            const answered = Object.keys(state.examAnswers).length;
+            let score = 0;
+            COMPREHENSIVE_EXAM_POOL.forEach((q, idx) => {
+                if (state.examAnswers[idx] === q.ans) score++;
+            });
+
+            main.innerHTML = `
+                <div class="space-y-6">
+                    <div class="p-6 rounded-3xl bg-gradient-to-l from-amber-500 to-orange-600 text-white shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-2xl font-black flex items-center gap-2"><i class="fas fa-award"></i> الامتحان الشامل الكبير (100 سؤال)</h2>
+                            <p class="text-amber-100 text-xs sm:text-sm mt-1">اختبار شامل يغطي جميع أبواب النحو (67 سؤالاً) وعلوم البلاغة (33 سؤالاً)</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="resetComprehensiveExam()" class="px-4 py-2.5 rounded-xl bg-white/20 hover:bg-white/30 text-white font-bold text-xs transition">
+                                إعادة الامتحان
+                            </button>
+                            <button onclick="submitComprehensiveExam()" class="px-5 py-2.5 rounded-xl bg-slate-950 text-white font-extrabold text-xs sm:text-sm hover:bg-slate-800 transition shadow-md">
+                                اعتماد النتيجة النهائية
+                            </button>
+                        </div>
+                    </div>
+
+                    ${state.examSubmitted ? `
+                        <div class="p-6 rounded-3xl bg-emerald-600 text-white text-center space-y-2 shadow-xl">
+                            <div class="text-sm font-bold uppercase tracking-wider">نتيجتك النهائية في الامتحان الشامل</div>
+                            <div class="text-4xl sm:text-5xl font-black">${score} / 100</div>
+                            <p class="text-emerald-100 text-sm">${score >= 85 ? 'ممتاز! مستوى متميز وإتقان رائع للنحو والبلاغة.' : score >= 65 ? 'جيد جداً! واصل المراجعة لتصل للدرجة النهائية.' : 'تحتاج لمراجعة الدروس في القائمة الجانبية ثم إعادة المحاولة.'}</p>
+                        </div>
+                    ` : `
+                        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 sticky top-16 z-10 flex justify-between items-center text-xs sm:text-sm font-bold shadow-xs">
+                            <span>الأسئلة المجابة: <strong class="text-primary-600">${answered} / 100</strong></span>
+                            <span>التصحيح الفوري مفعّل عند اختيار الإجابة</span>
+                        </div>
+                    `}
+
+                    <div class="space-y-4">
+                        ${COMPREHENSIVE_EXAM_POOL.map((item, idx) => {
+                            const userAns = state.examAnswers[idx];
+                            const isAnswered = userAns !== undefined;
+                            return `
+                                <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="font-extrabold text-sm sm:text-base">${item.q}</span>
+                                        <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-bold shrink-0 ${item.cat === 'نحو' ? 'bg-primary-100 text-primary-700 dark:bg-primary-950 dark:text-primary-300' : 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300'}">${item.cat}</span>
+                                    </div>
+                                    <div class="grid sm:grid-cols-2 gap-2">
+                                        ${item.opts.map((opt, oIdx) => {
+                                            let cls = 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 hover:border-amber-500';
+                                            if (isAnswered) {
+                                                if (oIdx === item.ans) cls = 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500 text-emerald-800 dark:text-emerald-200 font-bold';
+                                                else if (oIdx === userAns) cls = 'bg-rose-50 dark:bg-rose-950/60 border-rose-500 text-rose-800 dark:text-rose-200';
+                                            }
+                                            return `
+                                                <button onclick="answerExamQuestion(${idx}, ${oIdx})" class="p-3 rounded-xl border text-right text-xs sm:text-sm transition flex items-center justify-between ${cls}">
+                                                    <span>${opt}</span>
+                                                    ${isAnswered && oIdx === item.ans ? '<i class="fas fa-check-circle text-emerald-600"></i>' : ''}
+                                                    ${isAnswered && oIdx === userAns && oIdx !== item.ans ? '<i class="fas fa-times-circle text-rose-600"></i>' : ''}
+                                                </button>
+                                            `;
+                                        }).join('')}
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function answerExamQuestion(idx, oIdx) {
+            if (state.examAnswers[idx] !== undefined) return;
+            state.examAnswers[idx] = oIdx;
+            renderComprehensiveExamView();
+        }
+
+        function submitComprehensiveExam() {
+            state.examSubmitted = true;
+            renderComprehensiveExamView();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast('تم اعتماد النتيجة النهائية للامتحان الشامل!', 'success');
+        }
+
+        function resetComprehensiveExam() {
+            state.examAnswers = {};
+            state.examSubmitted = false;
+            renderComprehensiveExamView();
+        }
+    </script>
+</body>
+</html>
